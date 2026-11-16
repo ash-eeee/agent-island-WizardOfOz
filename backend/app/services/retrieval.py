@@ -144,13 +144,17 @@ async def _pick_concepts(query: str, chunk_ids: list[int]) -> dict[int, int]:
 async def search(
     query: str, subject_id: int | None = None, top_k: int = TOP_K
 ) -> list[Hit]:
-    """混合檢索，回傳合併後分數最高的 top_k 個段落（附出處）。"""
+    """混合檢索，回傳合併後分數最高的 top_k 個段落（附出處）。
+
+    三種方式各自至少取 TOP_K（10）個再合併；top_k 只決定最後回傳幾個。
+    """
     query = query.strip()
     if not query:
         return []
-    vec = await vector_search(query, subject_id, top_k)
-    kw = await keyword_search(query, subject_id, top_k)
-    gr, graph_concepts = await graph_search(query, subject_id, top_k)
+    each = max(top_k, TOP_K)
+    vec = await vector_search(query, subject_id, each)
+    kw = await keyword_search(query, subject_id, each)
+    gr, graph_concepts = await graph_search(query, subject_id, each)
 
     merged = rrf([vec, kw, gr])[:top_k]
     if not merged:

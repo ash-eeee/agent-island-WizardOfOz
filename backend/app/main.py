@@ -12,8 +12,8 @@ from app import db
 from app.config import settings
 from app.errors import register_error_handlers
 from app.events import bus
-from app.routers import (agents, brain, calendar, council, documents, health, logs, quizzes,
-                         subjects)
+from app.routers import (agents, brain, calendar, council, documents, eval, health, logs,
+                         quizzes, subjects)
 from app.agents import loop
 from app.services import council as council_service
 from app.services import ingest
@@ -55,6 +55,7 @@ app.include_router(logs.router, prefix="/api")
 app.include_router(quizzes.router, prefix="/api")
 app.include_router(calendar.router, prefix="/api")
 app.include_router(council.router, prefix="/api")
+app.include_router(eval.router, prefix="/api")
 
 
 @app.websocket("/ws")
