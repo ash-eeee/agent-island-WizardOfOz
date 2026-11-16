@@ -24,6 +24,8 @@ async def open_pool() -> None:
         max_size=10,
         open=False,
         kwargs={"row_factory": dict_row},
+        # 取用連線前先檢查還活著（例如資料庫容器重啟過），壞掉的會自動換新
+        check=AsyncConnectionPool.check_connection,
     )
     await _pool.open(wait=False)
 

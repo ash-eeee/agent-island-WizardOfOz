@@ -5,6 +5,14 @@ psycopg[binary,pool]
 pydantic-settings
 python-dotenv
 
+# 第 2 步：上傳管線
+python-multipart   # 接收上傳檔案
+pymupdf            # PDF
+python-docx        # DOCX
+aisuite            # 呼叫 Groq
+groq
+google-genai       # Gemini embedding
+
 # 測試
 pytest
 httpx  # FastAPI 的 TestClient 需要

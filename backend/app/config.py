@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://127.0.0.1:5500"
     upload_dir: str = "./uploads"
 
+    # 模型 id（AISuite 的寫法是「provider:model」）
+    model_main: str = "groq:openai/gpt-oss-120b"
+    model_extract: str = "groq:openai/gpt-oss-20b"
+    embedding_model: str = "gemini-embedding-001"
+    embedding_dim: int = 768
+
     @property
     def upload_path(self) -> Path:
         """上傳目錄的絕對路徑；相對路徑以專案根目錄為準。"""

@@ -12,13 +12,19 @@ from app import db
 from app.config import settings
 from app.errors import register_error_handlers
 from app.events import bus
-from app.routers import health
+from app.routers import documents, health, subjects
+from app.services import ingest
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings.upload_path.mkdir(parents=True, exist_ok=True)
     await db.open_pool()
+    try:
+        # 上次沒處理完就關掉的文件標成 failed
+        await ingest.fail_interrupted()
+    except Exception:
+        pass  # 資料庫還沒開時不擋啟動，由 /api/health 回報
     yield
     await db.close_pool()
 
@@ -36,6 +42,8 @@ app.add_middleware(
 register_error_handlers(app)
 
 app.include_router(health.router, prefix="/api")
+app.include_router(subjects.router, prefix="/api")
+app.include_router(documents.router, prefix="/api")
 
 
 @app.websocket("/ws")
