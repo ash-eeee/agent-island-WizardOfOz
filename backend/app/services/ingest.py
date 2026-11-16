@@ -19,20 +19,11 @@ AGENT = "scarecrow"
 INGEST_TOOL = "build_brain"
 
 _tasks: set[asyncio.Task] = set()
-_lock: asyncio.Lock | None = None   # 一次只處理一份文件（也比較不會撞到免費額度）
-
-
-def _get_lock() -> asyncio.Lock:
-    global _lock
-    if _lock is None:
-        _lock = asyncio.Lock()
-    return _lock
 
 
 def reset_state() -> None:
     """換了 event loop 時（測試）重設。"""
-    global _lock
-    _lock = None
+    runs.reset_locks()
     _tasks.clear()
 
 
@@ -95,7 +86,8 @@ async def _progress(
 
 
 async def process_document(document_id: int) -> None:
-    async with _get_lock():
+    # 用 Scarecrow 的鎖：一次只整理一份文件，整理期間 Scarecrow 也不能同時回答問題
+    async with runs.lock_for(AGENT):
         doc = await db.fetch_one(
             """SELECT d.id, d.subject_id, d.filename, d.file_type, d.storage_path,
                       s.name AS subject

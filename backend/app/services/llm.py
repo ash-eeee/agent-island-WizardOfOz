@@ -112,3 +112,104 @@ async def chat(
         tokens_out=getattr(usage, "completion_tokens", 0) or 0,
         message=message,
     )
+
+
+# ---------------------------------------------------------------- 串流
+# AISuite 的 Groq provider 沒有實作串流，所以需要逐字輸出時直接用 groq 官方套件。
+# agent 迴圈的每一次模型呼叫都可能是最後的回答，所以迴圈裡都走這一條。
+
+
+@dataclass
+class ToolCall:
+    id: str
+    name: str
+    arguments: str  # JSON 字串
+
+
+@dataclass
+class StreamResult:
+    text: str
+    tool_calls: list[ToolCall]
+    tokens_in: int
+    tokens_out: int
+
+
+_stream_client = None
+
+
+def _get_stream_client():
+    global _stream_client
+    if _stream_client is None:
+        if not settings.groq_api_key:
+            raise errors.upstream_error("尚未設定 GROQ_API_KEY", scope="llm")
+        from groq import AsyncGroq
+
+        _stream_client = AsyncGroq(api_key=settings.groq_api_key, max_retries=0)
+    return _stream_client
+
+
+async def stream_chat(
+    model: str,
+    messages: list[dict],
+    *,
+    tools: list[dict] | None = None,
+    on_delta=None,
+    **kwargs: Any,
+) -> StreamResult:
+    """串流呼叫模型。文字片段一到就 await on_delta(片段)；工具呼叫會累積起來一起回傳。
+
+    還沒送出任何文字前失敗會自動重試；已經開始輸出就不重試（不然前端會看到重複的字）。
+    """
+    client = _get_stream_client()
+    model_id = model.split(":", 1)[1] if model.startswith("groq:") else model
+    if tools:
+        kwargs["tools"] = tools
+    emitted = False
+
+    async def call() -> StreamResult:
+        nonlocal emitted
+        stream = await client.chat.completions.create(
+            model=model_id, messages=messages, stream=True, **kwargs
+        )
+        parts: list[str] = []
+        calls: dict[int, ToolCall] = {}
+        tokens_in = tokens_out = 0
+        async for chunk in stream:
+            usage = getattr(chunk, "usage", None) or getattr(
+                getattr(chunk, "x_groq", None), "usage", None
+            )
+            if usage is not None:
+                tokens_in = getattr(usage, "prompt_tokens", 0) or 0
+                tokens_out = getattr(usage, "completion_tokens", 0) or 0
+            if not chunk.choices:
+                continue
+            delta = chunk.choices[0].delta
+            for tc in getattr(delta, "tool_calls", None) or []:
+                call_ = calls.setdefault(tc.index, ToolCall("", "", ""))
+                if tc.id:
+                    call_.id = tc.id
+                if tc.function and tc.function.name:
+                    call_.name = tc.function.name
+                if tc.function and tc.function.arguments:
+                    call_.arguments += tc.function.arguments
+            if getattr(delta, "content", None):
+                parts.append(delta.content)
+                emitted = True
+                if on_delta is not None:
+                    await on_delta(delta.content)
+        return StreamResult(
+            "".join(parts), [calls[i] for i in sorted(calls)], tokens_in, tokens_out
+        )
+
+    try:
+        return await with_retry(
+            call,
+            retry_after=_retry_after,
+            should_retry=lambda exc: not emitted and _should_retry(exc),
+        )
+    except errors.ApiError:
+        raise
+    except Exception as exc:
+        if _status_code(exc) == 429:
+            raise errors.rate_limited("Groq 額度暫時用完，稍後再試", scope="llm") from exc
+        raise errors.upstream_error(f"Groq 呼叫失敗：{exc}", scope="llm") from exc

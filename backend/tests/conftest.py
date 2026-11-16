@@ -53,6 +53,11 @@ class FakeAI:
         self.embed_calls: list[list[str]] = []
         self.extract = lambda prompt: {"concepts": [], "relations": []}
         self.embed_error: Exception | None = None
+        # 串流對話的劇本：每一步是 {"tools": [(名稱, 參數 dict)]} 或 {"text": [片段, ...]}
+        self.script: list[dict] = []
+        self.stream_calls: list[dict] = []
+        self.stream_delay = 0.0
+        self.query_vector: list[float] | None = None
 
     async def chat(self, model, messages, **kwargs):
         prompt = messages[-1]["content"]
@@ -68,11 +73,38 @@ class FakeAI:
         return [[1.0] + [0.0] * (settings.embedding_dim - 1) for _ in texts]
 
 
+    async def embed_query(self, text):
+        return self.query_vector or [1.0] + [0.0] * (settings.embedding_dim - 1)
+
+    async def stream_chat(self, model, messages, *, tools=None, on_delta=None, **kwargs):
+        import asyncio
+
+        self.stream_calls.append(
+            {"model": model, "messages": [dict(m) for m in messages], "tools": tools, **kwargs})
+        if self.stream_delay:
+            await asyncio.sleep(self.stream_delay)
+        step = self.script.pop(0)
+        if isinstance(step, Exception):
+            raise step
+        if "tools" in step:
+            calls = [
+                llm.ToolCall(f"call_{len(self.stream_calls)}_{i}", name,
+                             args if isinstance(args, str) else json.dumps(args, ensure_ascii=False))
+                for i, (name, args) in enumerate(step["tools"])
+            ]
+            return llm.StreamResult("", calls, 100, 10)
+        for piece in step["text"]:
+            await on_delta(piece)
+        return llm.StreamResult("".join(step["text"]), [], 100, 20)
+
+
 @pytest.fixture
 def fake_ai(monkeypatch) -> FakeAI:
     fake = FakeAI()
     monkeypatch.setattr(llm, "chat", fake.chat)
     monkeypatch.setattr(embedding, "embed_documents", fake.embed_documents)
+    monkeypatch.setattr(embedding, "embed_query", fake.embed_query)
+    monkeypatch.setattr(llm, "stream_chat", fake.stream_chat)
     return fake
 
 
@@ -90,6 +122,40 @@ def client(test_db_ready, fake_ai):
 
     with TestClient(app) as c:
         yield c
+
+
+def unit_vector(axis: int) -> list[float]:
+    v = [0.0] * settings.embedding_dim
+    v[axis] = 1.0
+    return v
+
+
+def seed_brain() -> None:
+    """塞一份小小的大腦進測試資料庫：兩科、三段（各有不同方向的向量）、幾個概念。"""
+    vec = lambda axis: embedding.to_pgvector(unit_vector(axis))
+    with psycopg.connect(TEST_URL, autocommit=True) as conn:
+        conn.execute("""
+            INSERT INTO subjects (name, color) VALUES ('組織行為', '#5E9FE6'), ('英文', '#F2B81E');
+            INSERT INTO documents (subject_id, filename, file_type, file_hash, storage_path, stage)
+            VALUES (1, 'OB_Ch09.pdf', 'pdf', 'h1', '/x', 'done'), (2, 'Eng.md', 'md', 'h2', '/y', 'done');
+        """)
+        conn.execute(
+            """INSERT INTO chunks (document_id, chunk_index, heading, text, page, embedding) VALUES
+               (1, 0, '第9章 > 9.2 雙因子理論', '赫茲伯格提出雙因子理論，分成保健因子與激勵因子。', 12, %s::vector),
+               (1, 1, '第9章 > 9.3 需求層次', '馬斯洛把需求分成五個層次，由生理需求到自我實現。', 15, %s::vector),
+               (2, 0, NULL, 'The present perfect tense links past and present.', NULL, %s::vector)""",
+            (vec(0), vec(1), vec(2)),
+        )
+        conn.execute("""
+            INSERT INTO concepts (subject_id, name, normalized_name, description, parent_id) VALUES
+              (1, '激勵理論', '激勵理論', NULL, NULL),
+              (1, '雙因子理論', '雙因子理論', '分成兩類因素', 1),
+              (1, '保健因子', '保健因子', '避免不滿意', 2),
+              (1, '需求層次理論', '需求層次理論', '五個層次', 1),
+              (2, 'Present perfect', 'presentperfect', NULL, NULL);
+            INSERT INTO concept_mentions (concept_id, chunk_id) VALUES (2, 1), (3, 1), (4, 2), (5, 3);
+            INSERT INTO relations (source_id, target_id, relation_type) VALUES (2, 3, '包含');
+        """)
 
 
 def wait_for_stage(client, document_id: int, timeout: float = 10.0) -> dict:

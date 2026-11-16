@@ -13,6 +13,10 @@ aisuite            # 呼叫 Groq
 groq
 google-genai       # Gemini embedding
 
+# 第 4 步：檢索與 agent
+networkx            # 圖譜運算
+pyyaml              # 讀 config/agents.yaml
+
 # 測試
 pytest
 httpx  # FastAPI 的 TestClient 需要

@@ -3,6 +3,7 @@
 每寫一筆 run_steps 就送出 log.append；狀態改變時送出 agent.status。
 """
 
+import asyncio
 import json
 from typing import Any
 
@@ -16,6 +17,21 @@ AGENT_NAMES = {
     "lion": "Lion",
     "wizard": "Wizard of Oz",
 }
+
+
+# 同一角色同時只能跑一個工作：每個角色一把鎖
+_locks: dict[str, asyncio.Lock] = {}
+
+
+def lock_for(agent: str) -> asyncio.Lock:
+    if agent not in _locks:
+        _locks[agent] = asyncio.Lock()
+    return _locks[agent]
+
+
+def reset_locks() -> None:
+    """換了 event loop 時（測試）重設。"""
+    _locks.clear()
 
 
 async def set_status(
