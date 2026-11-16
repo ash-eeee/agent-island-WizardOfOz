@@ -12,7 +12,8 @@ from app import db
 from app.config import settings
 from app.errors import register_error_handlers
 from app.events import bus
-from app.routers import agents, brain, documents, health, logs, quizzes, subjects
+from app.routers import agents, brain, calendar, documents, health, logs, quizzes, subjects
+from app.agents import loop
 from app.services import ingest
 
 
@@ -23,6 +24,7 @@ async def lifespan(app: FastAPI):
     try:
         # 上次沒處理完就關掉的文件標成 failed
         await ingest.fail_interrupted()
+        await loop.fail_interrupted()
     except Exception:
         pass  # 資料庫還沒開時不擋啟動，由 /api/health 回報
     yield
@@ -48,6 +50,7 @@ app.include_router(brain.router, prefix="/api")
 app.include_router(agents.router, prefix="/api")
 app.include_router(logs.router, prefix="/api")
 app.include_router(quizzes.router, prefix="/api")
+app.include_router(calendar.router, prefix="/api")
 
 
 @app.websocket("/ws")

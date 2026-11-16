@@ -54,6 +54,17 @@ def test_cite_filter_keeps_normal_brackets():
     assert f.cited == []
 
 
+def test_date_table_lists_three_weeks_from_monday():
+    from datetime import datetime
+    from app.agents.loop import date_table
+
+    table = date_table(datetime(2026, 11, 16)).splitlines()     # 星期一
+    assert table[0].startswith("- 本週：11/16（一）＝今天、11/17（二）")
+    assert "11/24（二）" in table[1] and table[1].startswith("- 下週：11/23（一）")
+    assert table[2].endswith("12/6（日）")
+    assert date_table(datetime(2026, 11, 22)).splitlines()[0].endswith("11/22（日）＝今天")
+
+
 # ---------------------------------------------------------------- 問答
 
 
@@ -162,14 +173,14 @@ def test_conversations(client, fake_ai):
     assert convs[0]["title"].endswith("…") and len(convs[0]["title"]) == 21
     assert client.post(ASK, json={"text": "x", "conversation_id": 99}).status_code == 404
     assert client.get("/api/conversations/99/messages").status_code == 404
-    assert client.get("/api/agents/tin/conversations").json() == []
+    assert client.get("/api/agents/wizard/conversations").json() == []
 
 
 def test_validation(client):
     assert client.post(ASK, json={"text": "  "}).status_code == 400
     assert client.post(ASK, json={}).status_code == 400
     assert client.post("/api/agents/toto/messages", json={"text": "hi"}).status_code == 404
-    r = client.post("/api/agents/tin/messages", json={"text": "hi"})
+    r = client.post("/api/agents/wizard/messages", json={"text": "hi"})
     assert r.status_code == 400 and "還沒開放" in r.json()["error"]["message"]
     assert query("SELECT 1 FROM agent_runs") == []
 

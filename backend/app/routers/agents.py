@@ -1,7 +1,5 @@
 """四位主角的對話。可用的角色看 config/agents.yaml；還沒設定的角色回 400。"""
 
-import asyncio
-
 from fastapi import APIRouter
 from pydantic import BaseModel
 
@@ -12,8 +10,6 @@ router = APIRouter()
 
 AGENT_IDS = ("scarecrow", "tin", "lion", "wizard")
 TITLE_CHARS = 20
-
-_tasks: set[asyncio.Task] = set()
 
 
 class MessageIn(BaseModel):
@@ -80,9 +76,7 @@ async def send_message(agent_id: str, body: MessageIn) -> dict:
         lock.release()
         raise
 
-    task = asyncio.create_task(loop.run(agent_id, run_id, conversation_id))
-    _tasks.add(task)
-    task.add_done_callback(_tasks.discard)
+    loop.spawn(loop.run(agent_id, run_id, conversation_id))
     return {"run_id": run_id, "conversation_id": conversation_id}
 
 

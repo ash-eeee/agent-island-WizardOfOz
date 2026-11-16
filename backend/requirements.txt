@@ -17,6 +17,10 @@ google-genai       # Gemini embedding
 networkx            # 圖譜運算
 pyyaml              # 讀 config/agents.yaml
 
+# 第 6 步：Google 行事曆
+google-api-python-client
+google-auth-oauthlib
+
 # 測試
 pytest
 httpx  # FastAPI 的 TestClient 需要

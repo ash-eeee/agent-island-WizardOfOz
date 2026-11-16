@@ -42,6 +42,8 @@ def _isolate(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "database_url", TEST_URL)
     monkeypatch.setattr(settings, "upload_dir", str(tmp_path / "uploads"))
     monkeypatch.setattr(retry, "BACKOFF_BASE", 0)
+    monkeypatch.setattr(settings, "google_client_secret_file", "")
+    monkeypatch.setattr(settings, "frontend_origin", "http://127.0.0.1:5500")
     ingest.reset_state()
 
 

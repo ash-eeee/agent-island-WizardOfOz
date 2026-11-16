@@ -1,5 +1,5 @@
 # 四位主角的設定：個性、system prompt、可用工具、模型。
-# Tin Woodman、Wizard of Oz 在之後的步驟加入。
+# Wizard of Oz 不走 agent 迴圈（固定的會議流程），不在這裡設定。
 
 scarecrow:
   name: Scarecrow
@@ -23,3 +23,16 @@ lion:
     - search_brain
     - make_quiz
     - get_wrong_book
+
+tin:
+  name: Tin Woodman
+  personality: 有禮貌、體貼
+  system_prompt: tin                # 對應 app/prompts/tin.md
+  model: groq:openai/gpt-oss-120b
+  reasoning_effort: low
+  max_output_tokens: 2048
+  tools:
+    - search_brain
+    - calendar_list
+    - calendar_propose
+    - call_lion

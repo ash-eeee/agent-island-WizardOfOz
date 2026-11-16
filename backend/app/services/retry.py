@@ -30,6 +30,6 @@ async def with_retry(
             wait = BACKOFF_BASE * 2 ** (attempt - 1)
             hinted = retry_after(exc)
             if hinted is not None and BACKOFF_BASE > 0:
-                wait = max(wait, hinted)
+                wait = max(wait, hinted + 1)   # 多等一秒，避免剛好又撞到上限
             await asyncio.sleep(min(wait, MAX_WAIT))
     raise RuntimeError("unreachable")

@@ -71,11 +71,68 @@ SCHEMAS["get_wrong_book"] = {
 }
 
 
+_EVENT_SCHEMA = {
+    "type": "object",
+    "description": "行程內容。時間用含時區的 ISO 8601，例如 2026-11-17T19:00:00+08:00",
+    "properties": {
+        "title": {"type": "string"},
+        "start": {"type": "string"},
+        "end": {"type": "string"},
+        "description": {"type": "string"},
+    },
+}
+SCHEMAS["calendar_list"] = {
+    "type": "function",
+    "function": {
+        "name": "calendar_list",
+        "description": "讀取 Google 行事曆某個月的所有行程（含每個行程的 id）。",
+        "parameters": {
+            "type": "object",
+            "properties": {"month": {"type": "string", "description": "YYYY-MM，例如 2026-11"}},
+            "required": ["month"],
+        },
+    },
+}
+SCHEMAS["calendar_propose"] = {
+    "type": "function",
+    "function": {
+        "name": "calendar_propose",
+        "description": "提出一項行事曆變更（新增、修改或刪除）。只會把信投進信箱等使用者確認，"
+                       "不會直接寫入行事曆。",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["create", "update", "delete"]},
+                "event": _EVENT_SCHEMA,
+                "google_event_id": {"type": "string",
+                                    "description": "update、delete 必填：calendar_list 回傳的行程 id"},
+                "reason": {"type": "string", "description": "一句話說明為什麼這樣安排，會寫在信上"},
+            },
+            "required": ["action", "reason"],
+        },
+    },
+}
+SCHEMAS["call_lion"] = {
+    "type": "function",
+    "function": {
+        "name": "call_lion",
+        "description": "請 Lion 幫忙準備考卷，例如配合讀書行程出一份練習題。",
+        "parameters": {
+            "type": "object",
+            "properties": {"instruction": {
+                "type": "string", "description": "要請 Lion 做什麼，寫清楚科目、範圍、題數"}},
+            "required": ["instruction"],
+        },
+    },
+}
+
+
 @dataclass
 class ToolOutput:
     content: str                 # 給模型看的結果
     summary: str                 # 工作日誌的一行
     hits: list[Hit] = field(default_factory=list)   # search_brain 找到的段落（之後當出處）
+    approval_id: int | None = None   # 有值＝建立了一封信，工作要暫停等使用者確認
 
 
 def call_summary(name: str, args: dict) -> str:
@@ -88,6 +145,14 @@ def call_summary(name: str, args: dict) -> str:
         return f"準備出題：{args.get('instruction', '')}（{args.get('num_questions', '?')} 題）"
     if name == "get_wrong_book":
         return "翻錯題本"
+    if name == "calendar_list":
+        return f"看月曆：{args.get('month', '')}"
+    if name == "calendar_propose":
+        verb = {"create": "新增", "update": "修改", "delete": "刪除"}.get(args.get("action"), "變更")
+        title = (args.get("event") or {}).get("title") if isinstance(args.get("event"), dict) else None
+        return f"寫信提議{verb}行程" + (f"：{title}" if title else "")
+    if name == "call_lion":
+        return f"去請 Lion 幫忙：{args.get('instruction', '')}"
     return f"使用工具 {name}"
 
 
@@ -165,9 +230,72 @@ async def _get_wrong_book(args: dict, run_id: int) -> ToolOutput:
     return ToolOutput(json.dumps(content, ensure_ascii=False), f"錯題本裡有 {len(book)} 題")
 
 
+def _err(message: str) -> ToolOutput:
+    return ToolOutput(json.dumps({"error": message}, ensure_ascii=False), message)
+
+
+async def _calendar_list(args: dict, run_id: int) -> ToolOutput:
+    from app.services import calendar
+
+    try:
+        events = await calendar.list_events(str(args.get("month") or ""))
+    except errors.ApiError as exc:
+        return _err(exc.message)
+    return ToolOutput(json.dumps(events, ensure_ascii=False), f"月曆上有 {len(events)} 個行程")
+
+
+async def _calendar_propose(args: dict, run_id: int) -> ToolOutput:
+    """只建立信件，不寫入 Google。回傳的 approval_id 會讓迴圈暫停等確認。"""
+    from app.services import calendar
+
+    if not await calendar.is_connected():
+        return _err("尚未連接 Google 行事曆")
+    event = args.get("event")
+    try:
+        approval = await calendar.propose(
+            str(args.get("action") or ""), event if isinstance(event, dict) else None,
+            args.get("google_event_id") or None, args.get("reason"), run_id,
+        )
+    except errors.ApiError as exc:
+        return _err(exc.message)
+    return ToolOutput("", "把信投進信箱，等 Dorothy 確認", approval_id=approval["id"])
+
+
+async def _call_lion(args: dict, run_id: int) -> ToolOutput:
+    """建立子 run（parent_run_id 指向目前的 run），讓 Lion 用他自己的工具處理。"""
+    from app import db
+    from app.agents import loop, runs
+
+    instruction = str(args.get("instruction") or "").strip()
+    if not instruction:
+        return _err("沒有說要請 Lion 做什麼")
+    lock = runs.lock_for("lion")
+    if lock.locked():
+        return _err("Lion 正在忙，晚點再請他")
+    await lock.acquire()
+    try:
+        conv = await db.fetch_one(
+            "INSERT INTO conversations (agent_id, title) VALUES ('lion', %s) RETURNING id",
+            (("Tin Woodman：" + instruction)[:24],),
+        )
+        await db.execute(
+            "INSERT INTO messages (conversation_id, role, content) VALUES (%s, 'user', %s)",
+            (conv["id"], f"（Tin Woodman 轉達 Dorothy 的請求）{instruction}"),
+        )
+        child = await runs.start_run("lion", conversation_id=conv["id"], parent_run_id=run_id)
+        reply = await loop.run_child("lion", child, conv["id"])
+    finally:
+        lock.release()
+    if reply is None:
+        return _err("Lion 沒有完成")
+    return ToolOutput(json.dumps({"lion_reply": reply}, ensure_ascii=False), "Lion 回覆了")
+
+
 _EXECUTORS = {
     "search_brain": _search_brain, "get_concept": _get_concept,
     "make_quiz": _make_quiz, "get_wrong_book": _get_wrong_book,
+    "calendar_list": _calendar_list, "calendar_propose": _calendar_propose,
+    "call_lion": _call_lion,
 }
 
 
