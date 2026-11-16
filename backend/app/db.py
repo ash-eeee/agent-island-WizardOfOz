@@ -23,6 +23,7 @@ async def open_pool() -> None:
         min_size=1,
         max_size=10,
         open=False,
+        timeout=5,          # 拿不到連線最多等 5 秒，不要讓請求卡住
         kwargs={"row_factory": dict_row},
         # 取用連線前先檢查還活著（例如資料庫容器重啟過），壞掉的會自動換新
         check=AsyncConnectionPool.check_connection,

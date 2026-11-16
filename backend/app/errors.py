@@ -55,6 +55,31 @@ def upstream_error(message: str, **kw) -> ApiError:
     return ApiError(502, "UPSTREAM_ERROR", message, **kw)
 
 
+def internal_error(message: str = "系統出了點問題，請稍後再試", **kw) -> ApiError:
+    return ApiError(500, "INTERNAL_ERROR", message, **kw)
+
+
+def describe(exc: BaseException, what: str = "處理") -> tuple[str, str]:
+    """把任何例外轉成（code, 給使用者看的訊息）。背景工作失敗時用。
+
+    - ApiError：照它自己的 code 與訊息
+    - 資料庫連不上：INTERNAL_ERROR
+    - 其他（多半是程式的問題）：INTERNAL_ERROR，訊息附上原因方便除錯
+    """
+    if isinstance(exc, ApiError):
+        return exc.code, exc.message
+    if is_db_error(exc):
+        return "INTERNAL_ERROR", "資料庫連不上，請確認 PostgreSQL 有啟動"
+    return "INTERNAL_ERROR", f"{what}失敗：{exc}"
+
+
+def is_db_error(exc: BaseException) -> bool:
+    import psycopg
+    import psycopg_pool
+
+    return isinstance(exc, (psycopg.OperationalError, psycopg_pool.PoolTimeout))
+
+
 def error_body(code: str, message: str) -> dict:
     return {"error": {"code": code, "message": message}}
 
@@ -70,7 +95,7 @@ async def emit_error(
 
 
 _STATUS_CODES = {400: "BAD_REQUEST", 404: "NOT_FOUND", 409: "CONFLICT",
-                 429: "RATE_LIMITED", 502: "UPSTREAM_ERROR"}
+                 429: "RATE_LIMITED", 500: "INTERNAL_ERROR", 502: "UPSTREAM_ERROR"}
 
 
 def register_error_handlers(app: FastAPI) -> None:
@@ -95,3 +120,13 @@ def register_error_handlers(app: FastAPI) -> None:
         # 框架自己丟的錯誤（例如不存在的路徑）：只統一格式，不觸發 help! 動畫
         code = _STATUS_CODES.get(exc.status_code, "BAD_REQUEST")
         return JSONResponse(error_body(code, str(exc.detail)), status_code=exc.status_code)
+
+    @app.exception_handler(Exception)
+    async def _unexpected(request: Request, exc: Exception) -> JSONResponse:
+        # 沒預期到的錯誤（程式的問題、資料庫連不上）：一樣用統一格式，並送出 error 事件
+        code, message = describe(exc)
+        try:
+            await emit_error("api", code, message)
+        except Exception:
+            pass
+        return JSONResponse(error_body(code, message), status_code=500)

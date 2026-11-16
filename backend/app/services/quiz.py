@@ -395,10 +395,7 @@ async def _background(quiz_id: int, stage) -> None:
         await runs.finish_run(run_id, "done")
         await runs.set_status(AGENT, "done", run_id=run_id)
     except Exception as exc:
-        if isinstance(exc, errors.ApiError):
-            code, message = exc.code, exc.message
-        else:
-            code, message = "UPSTREAM_ERROR", f"出題失敗：{exc}"
+        code, message = errors.describe(exc, "出題")
         try:
             await fail(quiz_id)
             if run_id is not None:

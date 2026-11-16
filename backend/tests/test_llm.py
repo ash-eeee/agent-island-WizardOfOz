@@ -86,6 +86,17 @@ def test_extract_chunk_treats_groq_json_rejection_as_bad_json(monkeypatch):
     assert calls[0]["reasoning_effort"] == "low"
 
 
+def test_invalid_key_message(monkeypatch):
+    class Unauthorized(Exception):
+        status_code = 401
+
+    client, calls = _fake_client([Unauthorized()])
+    monkeypatch.setattr(llm, "_get_client", lambda: client)
+    with pytest.raises(errors.ApiError) as e:
+        asyncio.run(llm.chat("groq:x", []))
+    assert "GROQ_API_KEY" in e.value.message and calls["n"] == 1
+
+
 def test_normalize_name():
     n = extraction.normalize_name
     assert n(" Two-Factor  Theory ") == n("two factor theory") == "twofactortheory"

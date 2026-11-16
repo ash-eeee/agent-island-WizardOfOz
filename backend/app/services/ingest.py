@@ -170,12 +170,10 @@ async def _run_pipeline(doc: dict, run_id: int) -> None:
 
 
 async def _fail(doc: dict, run_id: int, exc: Exception) -> None:
-    if isinstance(exc, errors.ApiError):
-        code, message = exc.code, exc.message
-    elif isinstance(exc, parsing.ParseError):
+    if isinstance(exc, parsing.ParseError):
         code, message = "BAD_REQUEST", str(exc)
     else:
-        code, message = "UPSTREAM_ERROR", f"處理失敗：{exc}"
+        code, message = errors.describe(exc)
     # 文件可能在處理途中被刪掉；這裡的寫入失敗就算了
     try:
         await _progress(doc["id"], doc["subject_id"], "failed", message)

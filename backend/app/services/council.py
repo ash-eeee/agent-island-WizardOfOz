@@ -197,10 +197,7 @@ async def _run(session_id: int, framed: str) -> None:
         await runs.finish_run(run_id, "done")
         await runs.set_status(AGENT, "done", run_id=run_id)
     except Exception as exc:
-        if isinstance(exc, errors.ApiError):
-            code, message = exc.code, exc.message
-        else:
-            code, message = "UPSTREAM_ERROR", f"會議中斷：{exc}"
+        code, message = errors.describe(exc, "會議")
         try:
             await db.execute(
                 "UPDATE council_sessions SET status = 'failed' WHERE id = %s", (session_id,))

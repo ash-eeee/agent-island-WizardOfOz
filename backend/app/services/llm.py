@@ -67,6 +67,18 @@ def _retry_after(exc: Exception) -> float | None:
     return None
 
 
+def _to_api_error(exc: Exception) -> errors.ApiError:
+    """Groq 的失敗轉成統一錯誤，訊息寫成使用者看得懂的話。"""
+    code = _status_code(exc)
+    if code == 429:
+        return errors.rate_limited("Groq 額度暫時用完，稍後再試", scope="llm")
+    if code in (401, 403):
+        return errors.upstream_error("Groq 金鑰無效或沒有權限，請檢查 GROQ_API_KEY", scope="llm")
+    if code is None:
+        return errors.upstream_error("連不上 Groq，請檢查網路", scope="llm")
+    return errors.upstream_error(f"Groq 呼叫失敗（{code}）：{exc}", scope="llm")
+
+
 def _should_retry(exc: Exception) -> bool:
     """429、5xx、連線問題才重試；其他 4xx 是請求本身有問題，重試也沒用。"""
     code = _status_code(exc)
@@ -100,11 +112,9 @@ async def chat(
     except errors.ApiError:
         raise
     except Exception as exc:
-        if _status_code(exc) == 429:
-            raise errors.rate_limited("Groq 額度暫時用完，稍後再試", scope="llm") from exc
         if "json_validate_failed" in str(exc):
             raise InvalidJSON(str(exc)) from exc
-        raise errors.upstream_error(f"Groq 呼叫失敗：{exc}", scope="llm") from exc
+        raise _to_api_error(exc) from exc
 
     message = response.choices[0].message
     usage = getattr(response, "usage", None)
@@ -214,6 +224,4 @@ async def stream_chat(
     except errors.ApiError:
         raise
     except Exception as exc:
-        if _status_code(exc) == 429:
-            raise errors.rate_limited("Groq 額度暫時用完，稍後再試", scope="llm") from exc
-        raise errors.upstream_error(f"Groq 呼叫失敗：{exc}", scope="llm") from exc
+        raise _to_api_error(exc) from exc

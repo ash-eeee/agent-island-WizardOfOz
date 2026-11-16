@@ -256,10 +256,7 @@ async def _guarded(
     try:
         return await _loop(agent, run_id, conversation_id, state)
     except Exception as exc:
-        if isinstance(exc, errors.ApiError):
-            code, message = exc.code, exc.message
-        else:
-            code, message = "UPSTREAM_ERROR", f"處理失敗：{exc}"
+        code, message = errors.describe(exc)
         try:
             await runs.add_step(run_id, agent, "error", message)
             await runs.finish_run(run_id, "failed", error=message)

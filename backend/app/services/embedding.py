@@ -43,7 +43,12 @@ async def _embed_batch(texts: list[str], task_type: str) -> list[list[float]]:
         )
 
     try:
-        response = await with_retry(call)
+        response = await with_retry(
+            call,
+            # 429、5xx、連線問題才重試；其他 4xx 是請求本身有問題
+            should_retry=lambda exc: (c := getattr(exc, "code", None)) is None
+            or not isinstance(c, int) or c == 429 or c >= 500,
+        )
     except Exception as exc:
         if getattr(exc, "code", None) == 429:
             raise errors.rate_limited(
