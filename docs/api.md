@@ -334,7 +334,7 @@ status＝rejected，流程結束，不重新提議。
 
 | agent | tool |
 |---|---|
-| scarecrow | `search_brain`, `get_concept` |
+| scarecrow | `search_brain`, `get_concept`, `build_brain`（整理上傳的講義；由上傳管線送出，不是模型呼叫的工具） |
 | tin | `search_brain`, `calendar_list`, `calendar_propose`, `call_lion` |
 | lion | `search_brain`, `make_quiz`, `get_wrong_book` |
 | wizard | 固定流程，state 只會是 thinking / tool / done |
