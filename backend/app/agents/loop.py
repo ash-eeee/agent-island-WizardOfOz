@@ -166,7 +166,7 @@ async def _loop(agent: str, run_id: int, conversation_id: int) -> None:
                     tools.call_summary(tc.name, args_preview if isinstance(args_preview, dict) else {}),
                     tool=tc.name, payload={"arguments": tc.arguments},
                 )
-                _, out = await tools.execute(tc.name, tc.arguments, allowed)
+                _, out = await tools.execute(tc.name, tc.arguments, allowed, run_id)
                 for h in out.hits:
                     found.setdefault(h.chunk_id, h)
                 await runs.add_step(

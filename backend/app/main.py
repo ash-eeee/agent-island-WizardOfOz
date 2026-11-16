@@ -12,7 +12,7 @@ from app import db
 from app.config import settings
 from app.errors import register_error_handlers
 from app.events import bus
-from app.routers import agents, brain, documents, health, logs, subjects
+from app.routers import agents, brain, documents, health, logs, quizzes, subjects
 from app.services import ingest
 
 
@@ -47,6 +47,7 @@ app.include_router(documents.router, prefix="/api")
 app.include_router(brain.router, prefix="/api")
 app.include_router(agents.router, prefix="/api")
 app.include_router(logs.router, prefix="/api")
+app.include_router(quizzes.router, prefix="/api")
 
 
 @app.websocket("/ws")

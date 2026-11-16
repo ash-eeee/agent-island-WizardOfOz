@@ -42,6 +42,35 @@ SCHEMAS: dict[str, dict] = {
 }
 
 
+SCHEMAS["make_quiz"] = {
+    "type": "function",
+    "function": {
+        "name": "make_quiz",
+        "description": "幫使用者準備一份選擇題考卷：先擬出考試範圍，等使用者到黑板確認後才會真的出題。",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "subject_id": {"type": "integer", "description": "要考的科目"},
+                "instruction": {"type": "string", "description": "想考的範圍與題型，例如「第 9 章激勵理論，偏應用題」"},
+                "num_questions": {"type": "integer", "description": "題數，1–20；使用者沒說就用 5"},
+            },
+            "required": ["subject_id", "instruction", "num_questions"],
+        },
+    },
+}
+SCHEMAS["get_wrong_book"] = {
+    "type": "function",
+    "function": {
+        "name": "get_wrong_book",
+        "description": "查看使用者的錯題本：曾經答錯的題目、她選的答案、正確答案、是否已訂正。",
+        "parameters": {
+            "type": "object",
+            "properties": {"subject_id": {"type": "integer", "description": "只看這個科目；不填＝全部"}},
+        },
+    },
+}
+
+
 @dataclass
 class ToolOutput:
     content: str                 # 給模型看的結果
@@ -55,10 +84,14 @@ def call_summary(name: str, args: dict) -> str:
         return f"查大腦：{args.get('query', '')}"
     if name == "get_concept":
         return f"查看概念 #{args.get('concept_id', '?')}"
+    if name == "make_quiz":
+        return f"準備出題：{args.get('instruction', '')}（{args.get('num_questions', '?')} 題）"
+    if name == "get_wrong_book":
+        return "翻錯題本"
     return f"使用工具 {name}"
 
 
-async def _search_brain(args: dict) -> ToolOutput:
+async def _search_brain(args: dict, run_id: int) -> ToolOutput:
     query = str(args.get("query") or "").strip()
     if not query:
         return ToolOutput('{"error": "query 不能是空的"}', "沒有給搜尋內容")
@@ -78,7 +111,7 @@ async def _search_brain(args: dict) -> ToolOutput:
     return ToolOutput(content, f"找到 {len(hits)} 段相關內容", hits)
 
 
-async def _get_concept(args: dict) -> ToolOutput:
+async def _get_concept(args: dict, run_id: int) -> ToolOutput:
     from app.routers import brain
 
     try:
@@ -92,10 +125,55 @@ async def _get_concept(args: dict) -> ToolOutput:
     return ToolOutput(json.dumps(slim, ensure_ascii=False), f"讀了「{c['name']}」的內容")
 
 
-_EXECUTORS = {"search_brain": _search_brain, "get_concept": _get_concept}
+async def _make_quiz(args: dict, run_id: int) -> ToolOutput:
+    """建立考卷並擬好範圍（在目前這個 run 裡直接做）。真的出題要等使用者確認範圍。"""
+    from app.services import quiz
+
+    def err(message: str) -> ToolOutput:
+        return ToolOutput(json.dumps({"error": message}, ensure_ascii=False), message)
+
+    try:
+        created = await quiz.create_quiz(
+            args.get("subject_id"), str(args.get("instruction") or ""), args.get("num_questions"))
+    except errors.ApiError as exc:
+        return err(exc.message)
+    try:
+        scope = await quiz.run_scoping(created["id"], run_id)
+    except errors.ApiError as exc:
+        await quiz.fail(created["id"])
+        return err(exc.message)
+    content = {
+        "quiz_id": created["id"], "status": "scoping",
+        "proposed_scope": [s["name"] for s in scope],
+        "next": "請使用者到黑板確認範圍與題數，確認後才會開始出題",
+    }
+    return ToolOutput(json.dumps(content, ensure_ascii=False), f"範圍擬好了，等 Dorothy 確認")
 
 
-async def execute(name: str, arguments: str, allowed: list[str]) -> tuple[dict, ToolOutput]:
+async def _get_wrong_book(args: dict, run_id: int) -> ToolOutput:
+    from app.services import quiz
+
+    subject_id = args.get("subject_id")
+    book = await quiz.wrong_book(subject_id if isinstance(subject_id, int) else None)
+    slim = [
+        {"question_id": b["question_id"], "status": b["status"], "stem": b["stem"][:120],
+         "chosen": b["last_chosen"], "answer": b["answer"]}
+        for b in book[:10]
+    ]
+    content = {"total": len(book),
+               "not_corrected": sum(b["status"] == "wrong" for b in book), "questions": slim}
+    return ToolOutput(json.dumps(content, ensure_ascii=False), f"錯題本裡有 {len(book)} 題")
+
+
+_EXECUTORS = {
+    "search_brain": _search_brain, "get_concept": _get_concept,
+    "make_quiz": _make_quiz, "get_wrong_book": _get_wrong_book,
+}
+
+
+async def execute(
+    name: str, arguments: str, allowed: list[str], run_id: int
+) -> tuple[dict, ToolOutput]:
     """執行一次工具呼叫，回傳（解析後的參數, 結果）。參數壞掉或工具不存在不會丟例外，讓模型自己修正。"""
     try:
         args = json.loads(arguments or "{}")
@@ -105,4 +183,4 @@ async def execute(name: str, arguments: str, allowed: list[str]) -> tuple[dict, 
         return {}, ToolOutput('{"error": "參數不是合法的 JSON 物件"}', "工具參數格式錯誤")
     if name not in allowed or name not in _EXECUTORS:
         return args, ToolOutput('{"error": "沒有這個工具"}', f"沒有 {name} 這個工具")
-    return args, await _EXECUTORS[name](args)
+    return args, await _EXECUTORS[name](args, run_id)

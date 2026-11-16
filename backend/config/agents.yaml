@@ -1,5 +1,5 @@
 # 四位主角的設定：個性、system prompt、可用工具、模型。
-# 目前只有 Scarecrow；Lion、Tin Woodman、Wizard of Oz 在之後的步驟加入。
+# Tin Woodman、Wizard of Oz 在之後的步驟加入。
 
 scarecrow:
   name: Scarecrow
@@ -11,3 +11,15 @@ scarecrow:
   tools:
     - search_brain
     - get_concept
+
+lion:
+  name: Lion
+  personality: 膽小、結巴，但很認真
+  system_prompt: lion               # 對應 app/prompts/lion.md
+  model: groq:openai/gpt-oss-120b
+  reasoning_effort: low
+  max_output_tokens: 2048
+  tools:
+    - search_brain
+    - make_quiz
+    - get_wrong_book

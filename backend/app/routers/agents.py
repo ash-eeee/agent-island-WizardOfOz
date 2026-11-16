@@ -1,4 +1,4 @@
-"""四位主角的對話。目前只有 Scarecrow；Lion、Tin Woodman、Wizard of Oz 之後的步驟加入。"""
+"""四位主角的對話。可用的角色看 config/agents.yaml；還沒設定的角色回 400。"""
 
 import asyncio
 

@@ -162,14 +162,14 @@ def test_conversations(client, fake_ai):
     assert convs[0]["title"].endswith("…") and len(convs[0]["title"]) == 21
     assert client.post(ASK, json={"text": "x", "conversation_id": 99}).status_code == 404
     assert client.get("/api/conversations/99/messages").status_code == 404
-    assert client.get("/api/agents/lion/conversations").json() == []
+    assert client.get("/api/agents/tin/conversations").json() == []
 
 
 def test_validation(client):
     assert client.post(ASK, json={"text": "  "}).status_code == 400
     assert client.post(ASK, json={}).status_code == 400
     assert client.post("/api/agents/toto/messages", json={"text": "hi"}).status_code == 404
-    r = client.post("/api/agents/lion/messages", json={"text": "hi"})
+    r = client.post("/api/agents/tin/messages", json={"text": "hi"})
     assert r.status_code == 400 and "還沒開放" in r.json()["error"]["message"]
     assert query("SELECT 1 FROM agent_runs") == []
 
