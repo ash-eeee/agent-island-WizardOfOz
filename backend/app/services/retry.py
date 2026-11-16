@@ -15,17 +15,19 @@ async def with_retry(
     *,
     retry_after: Callable[[Exception], float | None] = lambda exc: None,
     should_retry: Callable[[Exception], bool] = lambda exc: True,
+    max_attempts: int | None = None,
 ) -> T:
     """執行 call；失敗就退避後重試，最後一次仍失敗則把例外丟出去。
 
     retry_after：從例外讀出對方要求的等待秒數（例如 429 的 retry-after），沒有就回 None。
     should_retry：回 False 表示重試也沒用（例如 400 請求本身有問題），直接丟出。
     """
-    for attempt in range(1, MAX_ATTEMPTS + 1):
+    attempts = max_attempts or MAX_ATTEMPTS
+    for attempt in range(1, attempts + 1):
         try:
             return await call()
         except Exception as exc:
-            if attempt == MAX_ATTEMPTS or not should_retry(exc):
+            if attempt == attempts or not should_retry(exc):
                 raise
             wait = BACKOFF_BASE * 2 ** (attempt - 1)
             hinted = retry_after(exc)

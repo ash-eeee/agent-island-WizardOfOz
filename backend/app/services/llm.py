@@ -79,6 +79,7 @@ async def chat(
     *,
     json_mode: bool = False,
     temperature: float = 0.2,
+    max_attempts: int | None = None,
     **kwargs: Any,
 ) -> LLMResult:
     """呼叫一次模型（不串流）。失敗會自動重試，最後仍失敗丟 ApiError（429 或 502）。"""
@@ -93,7 +94,8 @@ async def chat(
 
     try:
         response = await with_retry(
-            call, retry_after=_retry_after, should_retry=_should_retry
+            call, retry_after=_retry_after, should_retry=_should_retry,
+            max_attempts=max_attempts,
         )
     except errors.ApiError:
         raise
@@ -154,6 +156,7 @@ async def stream_chat(
     *,
     tools: list[dict] | None = None,
     on_delta=None,
+    max_attempts: int | None = None,
     **kwargs: Any,
 ) -> StreamResult:
     """串流呼叫模型。文字片段一到就 await on_delta(片段)；工具呼叫會累積起來一起回傳。
@@ -206,6 +209,7 @@ async def stream_chat(
             call,
             retry_after=_retry_after,
             should_retry=lambda exc: not emitted and _should_retry(exc),
+            max_attempts=max_attempts,
         )
     except errors.ApiError:
         raise

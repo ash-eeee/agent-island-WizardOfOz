@@ -180,8 +180,6 @@ def test_validation(client):
     assert client.post(ASK, json={"text": "  "}).status_code == 400
     assert client.post(ASK, json={}).status_code == 400
     assert client.post("/api/agents/toto/messages", json={"text": "hi"}).status_code == 404
-    r = client.post("/api/agents/wizard/messages", json={"text": "hi"})
-    assert r.status_code == 400 and "還沒開放" in r.json()["error"]["message"]
     assert query("SELECT 1 FROM agent_runs") == []
 
 

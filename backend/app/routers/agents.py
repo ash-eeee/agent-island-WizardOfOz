@@ -58,6 +58,11 @@ async def send_message(agent_id: str, body: MessageIn) -> dict:
     text = body.text.strip()
     if not text:
         raise errors.bad_request("text 不能是空的", scope="agent", agent=agent_id)
+    if agent_id == "wizard":
+        # Wizard 不走 agent 迴圈：啟動長老會議，等同 POST /api/council
+        from app.services import council
+
+        return {"run_id": None, "session_id": await council.start(text)}
     if agent_id not in loop.load_config():
         raise errors.bad_request("這個角色還沒開放", scope="agent", agent=agent_id)
 
