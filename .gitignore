@@ -1,0 +1,22 @@
+# 金鑰與設定
+.env
+.env.*
+!.env.example
+
+# Google OAuth 檔案
+client_secret*.json
+credentials*.json
+token*.json
+*.pickle
+
+# 上傳的原始檔
+uploads/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 系統
+.DS_Store

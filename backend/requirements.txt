@@ -1,0 +1,10 @@
+# 第 1 步（骨架）用到的套件；之後每一步需要時再加
+fastapi
+uvicorn[standard]
+psycopg[binary,pool]
+pydantic-settings
+python-dotenv
+
+# 測試
+pytest
+httpx  # FastAPI 的 TestClient 需要
