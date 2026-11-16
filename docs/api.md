@@ -24,6 +24,7 @@
 | 409 | `CONFLICT` | 狀態不允許，例如對已交卷的考卷再交卷、重複上傳同一份檔案 |
 | 409 | `AGENT_BUSY` | 該角色正在工作 |
 | 429 | `RATE_LIMITED` | Groq 或 Gemini 額度用完 |
+| 500 | `INTERNAL_ERROR` | 後端本身出錯，或資料庫連不上 |
 | 502 | `UPSTREAM_ERROR` | Groq、Gemini、Google 呼叫失敗 |
 
 發生錯誤時，後端**同時**透過 WebSocket 送出 `error` 事件，前端播放島民聚集到 Dorothy 家門口喊 help! 的動畫。
