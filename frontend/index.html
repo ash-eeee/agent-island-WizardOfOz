@@ -174,7 +174,7 @@ m(box(0.5,1.1,0.5),0x9A9488,1.3,3.6,-0.6,cot);m(box(1.4,0.14,0.9),0x9C8A6A,-0.9,
 (function(){const c=document.createElement('canvas');c.width=420;c.height=300;const x=c.getContext('2d');x.fillStyle='#FBF7EC';x.fillRect(0,0,420,300);x.fillStyle='#C0483A';x.fillRect(0,0,420,46);x.fillStyle='#fff';x.font='600 26px sans-serif';x.fillText('十一月 行事曆',14,32);
 const ev={9:['#5E9FE6','實習'],10:['#5E9FE6','實習'],12:['#5E9FE6','實習'],13:['#5E9FE6','實習'],17:['#F2B81E','讀OB'],19:['#E8705E','小考'],24:['#7F57D0','報告']};
 x.font='16px sans-serif';for(let r=0;r<5;r++)for(let q=0;q<7;q++){const d=r*7+q+1,px=q*60,py=46+r*50.8;x.strokeStyle='#D8CFBA';x.strokeRect(px,py,60,50.8);if(d>30)continue;if(ev[d]){x.fillStyle=ev[d][0];x.fillRect(px+3,py+22,54,24);x.fillStyle='#fff';x.fillText(ev[d][1],px+7,py+40);}x.fillStyle='#5A5244';x.fillText(String(d),px+5,py+18);}
-const pl=new T.Mesh(new T.PlaneGeometry(2.7,1.93),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));pl.position.set(2.13,1.4,0);pl.rotation.y=Math.PI/2;cot.add(pl);m(box(0.06,2.1,2.9),0x7A5230,2.09,1.4,0,cot);})();
+const pl=new T.Mesh(new T.PlaneGeometry(2.7,1.93),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));pl.position.set(2.13,1.4,0);pl.rotation.y=Math.PI/2;cot.add(pl);cot.userData.cal={x:x,tex:pl.material.map};m(box(0.06,2.1,2.9),0x7A5230,2.09,1.4,0,cot);})();
 [0,0.22,0.11,0.33,0.22].forEach(function(o,i){m(cyl(0.1,0.1,0.8,6),0x8A5E34,-2.6,i<3?0.1:(i<4?0.29:0.29),0.4+o+(i>2?-0.05:0),cot).rotation.z=Math.PI/2;});
 m(cyl(0.28,0.32,0.34,7),0x8A5E34,-2.4,0.17,2.2,cot);
 fin(cot,{name:"Tin Woodman's Cottage",role:"Tin Woodman's home · Calendar",line:'側牆上掛的就是你的 Google 行事曆。要寫入的事項會先變成信，放在門口信箱等你確認。',dist:9,lh:1.6,loc:true,fdir:[0.8,0,1]});
@@ -307,13 +307,13 @@ m(cyl(1.5,1.7,0.4,12),0x7CC9A6,C.x,0.2,3.2);m(cyl(1.1,1.3,0.2,12),0x129E6E,C.x,0
 
 })();
 const graph=new T.Group();graph.position.set(C.x,3.6,3.2);S.add(graph);
-const concepts=[['動機',0],['領導',0],['團隊',0],['溝通',0],['權力',0],['組織文化',0],['知覺',0],['態度',0],['壓力',0],['決策',0],['衝突',0],['需求分析',1],['激勵理論',0],['工作滿意度',0],['資料流程圖',1],['使用案例',1],['RAG',2],['Embedding',2]];
+const concepts=[];
 const mcol=[0x5E9FE6,0xF2B81E,0xE8705E,0x7F57D0];const nodes=[];
 concepts.forEach(function(c,i){const ph=Math.acos(1-2*(i+0.5)/concepts.length),th=i*2.4,r=2.5,g=new T.Group();
 g.position.set(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*0.8,r*Math.sin(ph)*Math.sin(th));m(ico(0.26+(i%3)*0.07,1),mcol[c[1]],0,0,0,g,'e');
 const l=label(c[0],0.34);l.position.y=0.62;g.add(l);graph.add(g);nodes.push(g);
 fin(g,{name:c[0],role:'',line:'',nofocus:true,mode:'city'});});
-const PAIRS=[[0,12],[0,13],[0,7],[1,4],[1,2],[1,9],[2,3],[2,10],[3,10],[4,10],[4,9],[5,1],[5,2],[6,7],[6,9],[7,13],[8,13],[8,10],[12,13],[5,8],[14,11],[15,11],[14,15],[16,17],[11,9]];
+const PAIRS=[];
 (function(){const pts=[];const pairs=PAIRS;
 pairs.forEach(function(p){pts.push(nodes[p[0]].position.clone(),nodes[p[1]].position.clone());});
 graph.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x0F6E56})));})();
@@ -444,46 +444,46 @@ function stream(el,text,done){let i=0;const id=setInterval(function(){i+=2;el.te
 function clock(){const d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 function srcBtn(i){return '<button class="mini" data-a="src" data-s="'+i+'">出處</button>';}
 
-const SUBJ=['組織行為','系統分析與設計','生成式 AI'];
+const SUBJ=[];
 const SCOL=[0x5E9FE6,0xF2B81E,0xE8705E,0x7F57D0,0x39B36A,0xD4537E,0x1D9E75,0x888780];
 function scol(i){return SCOL[i%SCOL.length];}
 function hex(c){return '#'+('00000'+c.toString(16)).slice(-6);}
 const STG={uploaded:'已上傳',parsing:'解析中',chunking:'切段中',embedding:'轉成向量中',extracting:'抽概念中',done:'完成',failed:'失敗'};
-const SRCS=[
-{c:12,f:'OB_Ch07_激勵理論.pdf',p:12,h:'第 7 章 > 7.2 雙因子理論',t:'保健因子包含薪資、工作環境與公司政策。這些條件不足時會產生不滿，但即使充足，也只是沒有不滿，不等於滿足。'},
-{c:0,f:'OB_Ch07_激勵理論.pdf',p:5,h:'第 7 章 > 7.1 需求層級',t:'需求層級由低到高依序為生理、安全、社會、尊重與自我實現。較低層的需求大致滿足後，較高層的需求才會成為主要動機。'},
-{c:12,f:'OB_Ch07_激勵理論.pdf',p:21,h:'第 7 章 > 7.4 期望理論',t:'期望理論以期望、工具性、效價三者，說明一個人願意付出多少努力。'},
-{c:13,f:'OB_Ch03_態度與工作滿意度.pdf',p:9,h:'第 3 章 > 3.3 工作滿意度的影響',t:'工作滿意度較高的員工，缺勤與離職的傾向通常較低。'},
-{c:9,f:'OB_Ch09_團隊與決策.pdf',p:17,h:'第 9 章 > 9.5 團體決策',t:'團體迷思是指成員為了維持和諧一致，而不願提出或認真評估不同的意見。'},
-{c:14,f:'SAD_L05_DFD.pdf',p:4,h:'L05 > 資料流程圖的元素',t:'資料流程圖描述資料如何進入系統、被哪些處理轉換、存放在哪裡，以及流向何處。'},
-{c:15,f:'SAD_L03_需求分析.docx',p:null,h:'L03 > 使用案例圖',t:'參與者是位於系統邊界之外、會和系統互動的角色。'},
-{c:16,f:'GenAI_W08_RAG.md',p:null,h:'W08 > RAG 的流程',t:'RAG 的流程是先依問題檢索相關段落，再把段落和問題一起交給模型生成回答。'}];
-const PARENT={12:0,13:7,14:11,15:11,17:16};
-const CDESC={0:'驅使一個人開始、持續並朝目標努力的力量。',12:'解釋人為什麼願意努力的各種理論，例如需求層級、雙因子、期望理論。',13:'一個人對自己工作的整體正面感受。',9:'在多個方案之間做選擇的過程，個人和團體的做法不同。',11:'把使用者要什麼整理成系統要做什麼。',14:'用外部實體、處理、資料儲存、資料流四種元素，畫出資料在系統裡怎麼流動。',15:'從使用者的角度描述系統提供哪些功能。',16:'先檢索、再生成：回答有依據，也能附上出處。',17:'把文字轉成向量，意思相近的文字向量也相近。'};
-const QB=[
-{s:0,q:'Herzberg 雙因子理論中，「薪資」屬於哪一類因子？',o:['激勵因子','保健因子','成長需求','公平投入'],a:1,ex:'保健因子不足會讓人不滿，但補足後只能消除不滿，不會帶來滿足。薪資、工作環境、公司政策都屬於這一類。'},
-{s:0,q:'Maslow 需求層級中，最高的一層是什麼？',o:['安全需求','社會需求','尊重需求','自我實現需求'],a:3,ex:'五層由低到高是生理、安全、社會、尊重、自我實現。'},
-{s:0,q:'期望理論認為動機取決於哪三個要素？',o:['期望、工具性、效價','投入、產出、比較對象','成就、權力、親和','保健、激勵、公平'],a:0,ex:'努力會不會帶來績效（期望）、績效會不會帶來報酬（工具性）、報酬對自己有多重要（效價）。'},
-{s:0,q:'一般而言，工作滿意度和離職率的關係是？',o:['正相關','負相關','沒有關係','先正後負'],a:1,ex:'滿意度越高，離職傾向通常越低。'},
-{s:0,q:'高凝聚力的團隊為了維持一致而忽略反對意見，這種現象叫做？',o:['社會賦閒','團體迷思','團體極化','定錨效應'],a:1,ex:'團體迷思會讓團隊低估風險、壓抑異議。'},
-{s:1,q:'資料流程圖（DFD）主要用來表示什麼？',o:['程式的類別結構','資料在系統中的流動與處理','資料表之間的關聯','使用者介面的版面'],a:1,ex:'DFD 由外部實體、處理、資料儲存、資料流四種元素組成。'},
-{s:1,q:'使用案例圖中的「參與者」指的是？',o:['系統內部的模組','和系統互動的外部角色','資料庫的資料表','測試案例'],a:1,ex:'參與者可以是人，也可以是其他系統。'},
-{s:2,q:'RAG 在生成回答之前，會先做哪件事？',o:['重新訓練模型','從資料中檢索相關內容','把問題翻譯成英文','刪除對話紀錄'],a:1,ex:'先檢索、再生成，回答有依據，也能附上出處。'}];
-const FILES=[
-{s:0,n:'OB_Ch03_態度與工作滿意度.pdf',t:'11/08 20:41',st:'done',c:['態度','工作滿意度']},
-{s:0,n:'OB_Ch07_激勵理論.pdf',t:'11/10 21:14',st:'done',c:['動機','激勵理論']},
-{s:0,n:'OB_Ch09_團隊與決策.pdf',t:'11/12 19:02',st:'done',c:['團隊','決策','衝突']},
-{s:1,n:'SAD_L03_需求分析.docx',t:'11/09 10:30',st:'done',c:['需求分析','使用案例']},
-{s:1,n:'SAD_L05_DFD.pdf',t:'11/11 10:28',st:'done',c:['資料流程圖']},
-{s:2,n:'GenAI_W08_RAG.md',t:'11/13 15:47',st:'done',c:['RAG','Embedding']}];
-const WRONG=[{q:2,y:1,st:'wrong'}];
-const LOG=[{t:'11:02',who:'Tin Woodman',text:'思考中：要先知道考試範圍'},{t:'11:02',who:'Tin Woodman',text:'查大腦：search_brain("組織行為 範圍")'},{t:'11:03',who:'Tin Woodman',text:'看牆上的月曆：calendar_list(下週)'},{t:'11:03',who:'Tin Woodman',text:'等你確認：寫入 週二 19:00–21:00'},{t:'11:05',who:'Lion',text:'在黑板上寫字：make_quiz(5)'},{t:'11:09',who:'Scarecrow',text:'「OB_Ch09_團隊與決策.pdf」處理完成，已加入大腦'}];
+const SRCS=[];
+
+
+
+
+
+
+
+
+const PARENT={};
+const CDESC={};
+const QB=[];
+
+
+
+
+
+
+
+
+const FILES=[];
+
+
+
+
+
+
+const WRONG=[];
+const LOG=[];
 const CONV={'Scarecrow':[],'Tin Woodman':[],'Lion':[]},CUR={};let cid=10;
 function newConv(n,title){const c={id:++cid,title:title||'',msgs:[],t:clock()};CONV[n].unshift(c);CUR[n]=c;return c;}
 function addMsg(n,me,text,src){const c=CUR[n]||newConv(n);if(!c.title&&me)c.title=text.slice(0,16);c.msgs.push({me:me,text:text,src:src&&src.length?src:null});}
-[['Scarecrow','雙因子理論是什麼？','它把影響工作感受的因素分成保健因子和激勵因子兩類。',[0]],['Tin Woodman','幫我安排下週讀組織行為的時間','提議週二 19:00–21:00，已放進信箱等你確認。',null],['Lion','考第 7 章，5 題','出、出好了，寫在黑板上。',null]].forEach(function(a){addMsg(a[0],1,a[1]);addMsg(a[0],0,a[2],a[3]);});
-const COUNCILS=[{id:1,q:'期末專題要不要加股票功能？',t:'11/14 22:10',turns:[{who:'主席結論 · 小老頭',text:'共識：先把核心六項做完。\n分歧：股票功能有沒有展示價值。\n盲點：免費額度撐不撐得住。\n建議：股票留到個人版。\n第一步：把期末範圍寫成清單。'}]}];
-const APPR=[{id:1,action:'create',st:'approved',p:{title:'讀系統分析',date:'2026-11-12',s:'19:00',e:'21:00',desc:'L05 資料流程圖'},reason:'週四晚上沒有行程'},{id:2,action:'delete',st:'rejected',p:{title:'社團聚餐',date:'2026-11-14',s:'18:00',e:'20:00',desc:''},reason:'和小考複習時間重疊'}];
+
+const COUNCILS=[];
+const APPR=[];
 const ACT={create:'新增',update:'修改',delete:'刪除'};let tinAppr=null,aid=2,gconn=false,curSrcs=[],scopeReady=false,helpT=-1,upT=0;
 function log(who,text){LOG.push({t:clock(),who:who,text:text});drawLog();if(focus&&focus.userData.name===who&&dlg.style.display==='block'&&!streaming)dline.textContent=text;}
 let streaming=false;
@@ -533,7 +533,7 @@ a.q=[{k:'think',t:1.6,l:'思考中：要先知道考試範圍'},
 {k:'done',t:4,l:'完成'}];return true;}
 function openMail(){const ps=APPR.filter(function(a){return a.st==='pending';}),hs=APPR.filter(function(a){return a.st!=='pending';});
 function fld(a,k,type,lab){return '<label class="fld">'+lab+'<input type="'+type+'" id="m'+a.id+k+'" value="'+esc(a.p[k])+'"'+(a.action==='delete'?' disabled':'')+'></label>';}
-openPanel('Mailbox','<div class="hint">Tin Woodman 要寫進行事曆的事都會先變成信。允許之前可以直接修改內容。</div>'+(ps.length?ps.map(function(a){return '<div class="blk"><b>'+ACT[a.action]+'行程</b><div class="sub2">理由：'+esc(a.reason)+'</div>'+fld(a,'title','text','標題')+fld(a,'date','date','日期')+'<div class="row">'+fld(a,'s','time','開始')+fld(a,'e','time','結束')+'</div>'+fld(a,'desc','text','說明')+'<div class="err" id="m'+a.id+'err"></div><div class="right"><button data-a="no" data-i="'+a.id+'">拒絕</button><button data-a="ok" data-i="'+a.id+'">允許</button></div></div>';}).join(''):'<div class="blk">信箱是空的。</div>')+(hs.length?'<div style="margin-top:10px">已處理</div>'+hs.map(function(a){const p=a.f||a.p;return '<div class="blk"><b>'+ACT[a.action]+'：'+esc(p.title)+'</b><div>'+p.date+' '+p.s+'–'+p.e+'</div><div class="'+(a.st==='approved'?'ok':'no')+'">'+(a.st==='approved'?'已允許':'已拒絕')+'</div></div>';}).join(''):''),
+openPanel('Mailbox','<div class="hint">Tin Woodman 要寫進行事曆的事都會先變成信。允許之前可以直接修改內容。</div>'+(ps.length?ps.map(function(a){return '<div class="blk"><b>'+ACT[a.action]+'行程</b><div class="sub2">理由：'+esc(a.reason)+'</div>'+fld(a,'title','text','標題')+fld(a,'date','date','日期')+'<div class="row">'+fld(a,'s','time','開始')+fld(a,'e','time','結束')+'</div>'+fld(a,'desc','text','說明')+'<div class="err" id="m'+a.id+'err"></div><div class="right"><button data-a="no" data-i="'+a.id+'">拒絕</button><button data-a="ok" data-i="'+a.id+'">允許</button></div></div>';}).join(''):'<div class="blk">信箱是空的。</div>')+(hs.length?'<div style="margin-top:10px">已處理</div>'+hs.map(function(a){const p=a.f||a.p;return '<div class="blk"><b>'+ACT[a.action]+'：'+esc(p.title)+'</b><div>'+p.date+' '+p.s+'–'+p.e+'</div><div class="'+(a.st==='approved'?'ok':'no')+'">'+(a.st==='approved'?'已允許':a.st==='failed'?'FAILED':'已拒絕')+'</div></div>';}).join(''):''),
 {ok:function(el){const a=APPR.filter(function(x){return x.id===+el.getAttribute('data-i');})[0],v=function(k){return document.getElementById('m'+a.id+k).value.trim();},er=document.getElementById('m'+a.id+'err');
 if(a.action!=='delete'){if(!v('title')){er.textContent='標題不能空白';return;}if(!v('date')||!v('s')||!v('e')){er.textContent='日期和時間都要填';return;}if(v('e')<=v('s')){er.textContent='結束時間要晚於開始時間';return;}a.f={title:v('title'),date:v('date'),s:v('s'),e:v('e'),desc:v('desc')};}
 a.st='approved';if(a===tinAppr){approved=true;pending=false;tinAppr=null;}openMail();},
@@ -632,12 +632,12 @@ drawBoard(['Lion 的黑板','','點黑板或 Lion','開始出題']);
 const board=new T.Group();board.position.set(V.x,2.5,-5.24);board.add(new T.Mesh(new T.PlaneGeometry(2.6,1.54),new T.MeshBasicMaterial({map:btex})));
 fin(board,{name:'Blackboard',mode:'cave',onClick:function(){if(examReady)openExam(examQ);else openQuiz();}});
 function hitBox(x,y,z,w,h2,d,u){const g=new T.Group();g.position.set(x,y,z);g.add(new T.Mesh(box(w,h2,d),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})));return fin(g,u);}
-[[-2.6,-4.3,0],[2.6,-4.3,1]].forEach(function(p){hitBox(V.x+p[0],1.4,p[1]+0.2,2.2,2.9,0.9,{name:'Bookshelf',mode:'cave',onClick:function(){openLib(p[2]);}});const l=label(SUBJ[p[2]],0.38);l.position.set(V.x+p[0],3.0,p[1]+0.3);S.add(l);});
+[[-2.6,-4.3,0],[2.6,-4.3,1]].forEach(function(p){hitBox(V.x+p[0],1.4,p[1]+0.2,2.2,2.9,0.9,{name:'Bookshelf',mode:'cave',onClick:function(){openLib(p[2]);}});});
 const SLOT=[[4.7,-1.6,-1.25],[-4.9,-2.0,1.25],[5.1,1.3,-1.5],[-5.1,1.3,1.5]];
 function addShelf(si){const p=SLOT[si-2];if(!p)return;const g=new T.Group();g.position.set(V.x+p[0],0,p[1]);g.rotation.y=p[2];m(box(2,2.6,0.45),0x7A5230,0,1.3,0,g);const cols=[0x39B36A,0x5E9FE6,0xF3E4C8,0x7F57D0];
 for(let r=0;r<3;r++){m(box(1.84,0.06,0.5),0x5E3E26,0,0.3+r*0.8,0.03,g);for(let i=0;i<(r===2?3:1);i++)m(box(0.16,0.5,0.34),cols[(i+r+si)%4],-0.7+i*0.2,0.58+r*0.8,0.1,g);}
 fin(g,{name:'Bookshelf',mode:'cave',onClick:function(){openLib(si);}});const l=label(SUBJ[si],0.38);l.position.set(V.x+p[0]*0.96,3.0,p[1]);S.add(l);}
-addShelf(2);
+
 hitBox(V.x-1.5,0.45,-2.9,1,1,0.9,{name:'Wrong-answer Book',mode:'cave',onClick:function(){openWrong(-1);}});
 const upSign=label('Library · click a shelf',0.34);upSign.position.set(V.x,4.0,-5.2);S.add(upSign);
 let examQ=[],examReady=false,QZ=null;
@@ -759,15 +759,320 @@ function v7Step(dt,time){v7Core(dt,time);
 legend.style.display=mode==='city'?'block':'none';
 if(srcOn&&srcBox.getAttribute('data-i')!==String(srcI)){const s=SRCS[srcI];srcBox.setAttribute('data-i',srcI);sfile.textContent=s.f+(s.p?' · 第 '+s.p+' 頁':'');stext.innerHTML='<div class="sub2">'+esc(s.h)+' · 概念「'+esc(concepts[s.c][0])+'」</div>'+esc(s.t);}
 if(!srcOn)srcBox.removeAttribute('data-i');
-if(upFile){upT+=dt;if(upFile.st==='uploaded'){if(upT>3.4){upFile.st='parsing';upT=0;log('Scarecrow','「'+upFile.n+'」'+STG.parsing);}}
-else if(upT>1.8){upT=0;if(upFile.bad){upFile.st='failed';upFile.err='解析失敗：讀不到文字';const n=upFile.n;upFile=null;paperU=-1;helpAnim('「'+n+'」處理失敗。');}
-else{upFile.st=UPSEQ[UPSEQ.indexOf(upFile.st)+1];if(upFile.st==='done'){upFile.c=['新概念（示範）'];log('Scarecrow','「'+upFile.n+'」處理完成，已加入大腦，Lion 可以用它出題了');upFile=null;}else log('Scarecrow','「'+upFile.n+'」'+STG[upFile.st]);}}
-if(upFile)paperU+=(UPPOS[upFile.st]-paperU)*Math.min(1,dt*1.6);}
+if(upFile){if(UPPOS[upFile.st]!==undefined)paperU+=(UPPOS[upFile.st]-paperU)*Math.min(1,dt*1.6);}
+
+
+
 else if(paperU>=0){paperU+=dt*0.3;if(paperU>1.4)paperU=-1;}
 if(paperU<0)papers.forEach(function(p){p.visible=false;});
 if(helpT>=0){helpT+=dt;if(helpT>9){helpT=-1;wander.forEach(function(q){if(q.h0){q.hx=q.h0[0];q.hz=q.h0[1];q.sp=q.h0[2];q.r=q.h0[3];q.tx=q.hx;q.tz=q.hz;q.h0=null;}});}}}
 function size(){w=window.innerWidth;h=window.innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 size();window.addEventListener('resize',size);
+
+/* ================= 後端串接（第 10 步）=================
+   只替換資料來源：把上面的示範資料換成後端 API 與 WebSocket。畫面與互動不變。
+   v7 內部用「陣列第幾個」當編號，後端用資料庫 id，對照表都放在這一段。 */
+const BASE=new URLSearchParams(location.search).get('api')||'http://127.0.0.1:8000',API=BASE+'/api';
+async function api(method,path,body){const o={method:method,headers:{}};
+if(body!==undefined){if(body instanceof FormData)o.body=body;else{o.headers['Content-Type']='application/json';o.body=JSON.stringify(body);}}
+let r;try{r=await fetch(API+path,o);}catch(x){const e=new Error('連不上後端，請確認後端已經啟動。');e.code='OFFLINE';throw e;}
+if(r.status===204)return null;const d=await r.json().catch(function(){return null;});
+if(!r.ok){const e=new Error(d&&d.error?d.error.message:'後端回傳錯誤');e.code=d&&d.error?d.error.code:'';e.status=r.status;throw e;}return d;}
+function netErr(e){console.error(e);say('出錯了','Error',e&&e.message?e.message:String(e));}
+function p2(n){return ('0'+n).slice(-2);}
+function hm(iso){const d=new Date(iso);return p2(d.getHours())+':'+p2(d.getMinutes());}
+function mdhm(iso){const d=new Date(iso);return p2(d.getMonth()+1)+'/'+p2(d.getDate())+' '+hm(iso);}
+
+/* ---- 科目、書架 ---- */
+const SUBJ_ID=[],SUBJ_COL=[],shelfLb=[],shelfMade=[];
+scol=function(i){return SUBJ_COL[i]!==undefined?SUBJ_COL[i]:SCOL[(i<0?0:i)%SCOL.length];};
+function sidx(id){return SUBJ_ID.indexOf(id);}
+function refreshShelves(){shelfLb.forEach(function(l){S.remove(l);});shelfLb.length=0;
+[[-2.6,-4.3],[2.6,-4.3]].forEach(function(p,i){if(SUBJ[i]===undefined)return;const l=label(SUBJ[i],0.38);l.position.set(V.x+p[0],3.0,p[1]+0.3);S.add(l);shelfLb.push(l);});
+for(let i=2;i<SUBJ.length;i++){if(!shelfMade[i]&&SLOT[i-2]){shelfMade[i]=1;addShelf(i);}}}
+async function loadSubjects(){const rows=await api('GET','/subjects');SUBJ.length=0;SUBJ_ID.length=0;SUBJ_COL.length=0;
+rows.forEach(function(r){SUBJ.push(r.name);SUBJ_ID.push(r.id);SUBJ_COL.push(parseInt(String(r.color).slice(1),16));});refreshShelves();drawLegend();}
+
+/* ---- 圖書館 ---- */
+function fileRow(d,names){return{id:d.id,s:sidx(d.subject_id),n:d.filename,t:d.uploaded_at?mdhm(d.uploaded_at):'',st:d.stage,c:names||[],err:d.error||''};}
+async function loadAllFiles(){const rows=await api('GET','/documents');FILES.length=0;rows.forEach(function(d){FILES.push(fileRow(d));});}
+async function loadFiles(s){const rows=await api('GET','/documents?subject_id='+SUBJ_ID[s]);
+const full=await Promise.all(rows.map(function(d){return api('GET','/documents/'+d.id).then(function(x){d.error=x.error;return fileRow(d,x.concepts.map(function(c){return c.name;}));});}));
+for(let i=FILES.length-1;i>=0;i--)if(FILES[i].s===s)FILES.splice(i,1);full.forEach(function(f){FILES.push(f);});}
+const _openLib=openLib;
+openLib=function(s){if(SUBJ[s]===undefined){openUpload('讀書洞的圖書館',0);return;}loadFiles(s).then(function(){_openLib(s);}).catch(netErr);};
+
+/* ---- 翡翠城：圖譜只顯示最外層的知識點 ---- */
+const MAXN=40,CID=[],ROOT={};   // CID[節點編號]＝概念 id；ROOT[概念 id]＝它所屬的最外層節點編號
+async function loadGraph(){const g=await api('GET','/brain/graph'),byId={};g.nodes.forEach(function(n){byId[n.id]=n;});
+function rootOf(id){let n=byId[id],k=0;while(n&&n.parent_id!=null&&byId[n.parent_id]&&k++<60)n=byId[n.parent_id];return n?n.id:null;}
+const kids={};g.nodes.forEach(function(n){const r=rootOf(n.id);if(r!==n.id)kids[r]=(kids[r]||0)+1;});
+let roots=g.nodes.filter(function(n){return n.parent_id==null||!byId[n.parent_id];});
+const big=roots.filter(function(n){return kids[n.id];});if(big.length>=6)roots=big;   // 底下有東西的才算主題；太少就全部顯示
+roots.sort(function(a,b){return (kids[b.id]||0)-(kids[a.id]||0)||a.id-b.id;});roots=roots.slice(0,MAXN);
+nodes.forEach(function(n){const k=clicks.indexOf(n);if(k>=0)clicks.splice(k,1);});
+while(graph.children.length)graph.remove(graph.children[0]);
+nodes.length=0;concepts.length=0;PAIRS.length=0;CID.length=0;for(const k in ROOT)delete ROOT[k];
+roots.forEach(function(c,i){const si=sidx(c.subject_id),ph=Math.acos(1-2*(i+0.5)/roots.length),th=i*2.4,r=2.5,q=new T.Group();
+q.position.set(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*0.8,r*Math.sin(ph)*Math.sin(th));m(ico(0.26+(i%3)*0.07,1),scol(si),0,0,0,q,'e');
+const l=label(c.name,0.34);l.position.y=0.62;q.add(l);graph.add(q);nodes.push(q);concepts.push([c.name,si]);CID.push(c.id);
+fin(q,{name:c.name,role:'',line:'',nofocus:true,mode:'city',onClick:function(){openConcept(i);}});});
+g.nodes.forEach(function(n){const i=CID.indexOf(rootOf(n.id));if(i>=0)ROOT[n.id]=i;});
+const seen={},pts=[];g.edges.forEach(function(e){if(e.type==='上層主題')return;const a=ROOT[e.source],b=ROOT[e.target];if(a===undefined||b===undefined||a===b)return;
+const k=a<b?a+'-'+b:b+'-'+a;if(seen[k])return;seen[k]=1;PAIRS.push([a,b]);pts.push(nodes[a].position.clone(),nodes[b].position.clone());});
+graph.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x0F6E56})));}
+function openConceptId(id){api('GET','/brain/concepts/'+id).then(function(c){const si=sidx(c.subject_id);
+openPanel(c.name,'<div><span class="dot" style="background:'+hex(scol(si))+'"></span>'+esc(SUBJ[si]||'')+'</div>'+(c.description?'<div class="blk">'+esc(c.description)+'</div>':'')+(c.parent?'<div>上層主題：<button class="mini" data-a="go" data-i="'+c.parent.id+'">'+esc(c.parent.name)+'</button></div>':'')+'<div style="margin-top:6px">相鄰概念：'+(c.neighbors.length?c.neighbors.map(function(n){return '<button class="mini" data-a="go" data-i="'+n.id+'">'+esc(n.name)+'</button>';}).join(' '):'沒有')+'</div><div style="margin-top:8px">出現的段落：'+(c.mentions.length?'':'沒有')+'</div>'+c.mentions.map(function(s){return '<div class="blk"><b>'+esc(s.document)+(s.page?' · 第 '+s.page+' 頁':'')+'</b><div class="sub2">'+esc(s.heading||'')+'</div><div>'+esc(s.excerpt)+'</div></div>';}).join(''),{go:function(el){openConceptId(+el.getAttribute('data-i'));}});}).catch(netErr);}
+openConcept=function(i){if(CID[i]!==undefined)openConceptId(CID[i]);};
+
+/* ---- 出處：後端的 {chunk_id, concept_id} → v7 的 SRCS 編號 ---- */
+const SRC_BY={};
+async function srcIdx(src){if(!src||src.chunk_id==null)return -1;const key=src.chunk_id+':'+(src.concept_id==null?'':src.concept_id);if(SRC_BY[key]!==undefined)return SRC_BY[key];
+const ch=await api('GET','/chunks/'+src.chunk_id);let c=-1;(src.concept_id!=null?[src.concept_id]:[]).concat(ch.concept_ids||[]).some(function(id){if(ROOT[id]!==undefined){c=ROOT[id];return true;}return false;});
+SRCS.push({c:c,f:ch.document,p:ch.page,h:ch.heading||'',t:ch.text,chunk:ch.id});return SRC_BY[key]=SRCS.length-1;}
+async function srcIdxs(arr){const out=[];for(const s of (arr||[])){try{const i=await srcIdx(s);if(i>=0)out.push(i);}catch(x){}}return out;}
+const _showSource=showSource;
+showSource=function(i){const s=SRCS[i];if(!s)return;
+if(s.c<0||!nodes[s.c]){openPanel(s.f+(s.p?' · 第 '+s.p+' 頁':''),'<div class="sub2">'+esc(s.h)+'</div><div class="blk">'+esc(s.t)+'</div>',{});return;}_showSource(i);};
+
+/* ---- 工作日誌 ---- */
+function logRow(e){return{t:hm(e.t),who:e.who,text:e.text};}
+async function loadLogs(){const rows=await api('GET','/logs?limit=200');LOG.length=0;rows.forEach(function(r){LOG.push(logRow(r));});drawLog();}
+
+/* ---- 捲軸：話題與歷史會議（點進去才載入內容）---- */
+const AGENTS={'Scarecrow':'scarecrow','Tin Woodman':'tin','Lion':'lion'};
+const ADV={first_principles:['第一原理 · 巨大的頭',0],executor:['執行者 · 美麗的女士',1],contrarian:['反對者 · 可怕的野獸',2],expansionist:['擴張者 · 火球',3],outsider:['局外人 · 看不見的聲音',4],reviewers:['匿名互評',4],chair:['主席結論 · 小老頭',5]};
+async function loadConvs(n){const rows=await api('GET','/agents/'+AGENTS[n]+'/conversations');CONV[n].length=0;
+rows.forEach(function(r){CONV[n].push({id:r.id,title:r.title||'',msgs:new Array(r.message_count),t:mdhm(r.created_at)});});if(CONV[n][0])CUR[n]=CONV[n][0];else delete CUR[n];}
+async function loadMsgs(c){const rows=await api('GET','/conversations/'+c.id+'/messages'),msgs=[];
+for(const r of rows){const src=r.sources&&r.sources.length?await srcIdxs(r.sources):[];msgs.push({me:r.role==='user'?1:0,text:r.content,src:src.length?src:null});}c.msgs=msgs;}
+async function loadCouncils(){const rows=await api('GET','/council');COUNCILS.length=0;rows.forEach(function(r){COUNCILS.push({id:r.id,q:r.question,t:mdhm(r.created_at),turns:[]});});}
+async function loadCouncil(c){const d=await api('GET','/council/'+c.id);c.turns=d.turns.map(function(t){return{who:(ADV[t.advisor]||[t.advisor])[0],text:t.content};});}
+const _openHist=openHist;
+openHist=function(n,ci){let job;
+if(n==='Wizard of Oz')job=ci===undefined?loadCouncils():loadCouncil(COUNCILS[ci]);else job=ci===undefined?loadConvs(n):(CONV[n][ci]?loadMsgs(CONV[n][ci]):loadConvs(n).then(function(){if(CONV[n][ci])return loadMsgs(CONV[n][ci]);ci=undefined;}));
+job.then(function(){_openHist(n,ci);}).catch(netErr);};
+
+/* ---- 信箱 ---- */
+function apFields(ev){const s=ev.start||'',e=ev.end||'';return{title:ev.title||'',date:s.slice(0,10),s:s.slice(11,16),e:e.slice(11,16),desc:ev.description||''};}
+function apRow(a){return{id:a.id,action:a.action,st:a.status,p:apFields(a.final||a.proposed),reason:a.reason||''};}
+async function loadAppr(){const rows=await api('GET','/approvals');APPR.length=0;rows.reverse().forEach(function(a){APPR.push(apRow(a));});pending=APPR.some(function(a){return a.st==='pending';});}
+const _openMail=openMail;
+openMail=function(){loadAppr().then(_openMail).catch(netErr);};mail.userData.onClick=openMail;
+
+/* ---- Google 行事曆：連線狀態與小屋牆上的月曆 ---- */
+const CMON=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+async function loadCalendar(){const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),ym=y+'-'+p2(mo+1),evs=await api('GET','/calendar/events?month='+ym);
+const k=cot.userData.cal,x=k.x,days=new Date(y,mo+1,0).getDate(),by={};
+evs.forEach(function(e){const s=e.start||'';if(s.slice(0,7)!==ym)return;const d=+s.slice(8,10);(by[d]=by[d]||[]).push(e.title);});
+x.textAlign='left';x.fillStyle='#FBF7EC';x.fillRect(0,0,420,300);x.fillStyle='#C0483A';x.fillRect(0,0,420,46);x.fillStyle='#fff';x.font='600 26px sans-serif';x.fillText(CMON[mo]+'月 行事曆',14,32);
+x.font='16px sans-serif';for(let r=0;r<5;r++)for(let q=0;q<7;q++){const d=r*7+q+1,px=q*60,py=46+r*50.8;x.strokeStyle='#D8CFBA';x.strokeRect(px,py,60,50.8);if(d>days)continue;const ev=by[d];
+if(ev){x.fillStyle=hex(SCOL[d%4]);x.fillRect(px+3,py+22,54,24);x.fillStyle='#fff';x.fillText(String(ev[0]).slice(0,3),px+7,py+40);}
+x.fillStyle='#5A5244';x.fillText(String(d),px+5,py+18);if(ev&&ev.length>1){x.fillStyle='#8A7A5A';x.fillText('+'+(ev.length-1),px+32,py+18);}}
+k.tex.needsUpdate=true;}
+async function loadGoogle(){const s=await api('GET','/auth/google/status');gconn=!!s.connected;gsign.visible=!gconn;if(gconn)await loadCalendar();}
+
+/* ---- WebSocket：後端單向推送 ---- */
+function onEvent(type,d){
+if(type==='log.append'){LOG.push(logRow(d));drawLog();if(d.kind!=='final'&&focus&&focus.userData.name===d.who&&dlg.style.display==='block'&&!streaming)dline.textContent=d.text;}}
+function connectWS(){const ws=new WebSocket(BASE.replace(/^http/,'ws')+'/ws');
+ws.onmessage=function(msg){let e;try{e=JSON.parse(msg.data);}catch(x){return;}try{onEvent(e.type,e.data||{});}catch(x){console.error(x);}};
+ws.onclose=function(){setTimeout(connectWS,3000);};}
+
+async function boot(){await loadSubjects();await Promise.all([loadGraph(),loadAllFiles(),loadLogs(),loadAppr(),loadGoogle()]);
+for(const n in AGENTS)await loadConvs(n);await loadCouncils();await loadBoard();connectWS();}
+
+/* ======== 第二段：操作也接到後端（提問、上傳、出題、信箱、長老會議、角色狀態）======== */
+const RUN={},NEWC={},WAIT={};   // RUN[agent_id]＝正在跑的工作；NEWC＝下一句要開新話題；WAIT＝正在等確認信件
+function tzOff(){const o=-new Date().getTimezoneOffset(),a=Math.abs(o);return (o<0?'-':'+')+p2(Math.floor(a/60))+':'+p2(a%60);}
+function quiet(e){if(e&&e.code==='OFFLINE')netErr(e);else console.warn(e);}   // 後端的錯誤會另外用 error 事件播 help! 動畫
+
+/* ---- 對話：Scarecrow、Tin Woodman、Lion ---- */
+function agentOf(g){return g===tin?'tin':g===scare?'scarecrow':'lion';}
+function nameOf(ag){return ag==='tin'?'Tin Woodman':ag==='scarecrow'?'Scarecrow':'Lion';}
+const BUSYMSG={tin:'我還在處理上一件事，等我做完。',scarecrow:'我正在忙，等我做完。',lion:'我、我還在忙，等我一下。'};
+async function sendMsg(ag,text,qa){const body={text:text};if(NEWC[ag]){body.new_conversation=true;}
+const r=await api('POST','/agents/'+ag+'/messages',body);NEWC[ag]=false;RUN[ag]={id:r.run_id,buf:'',qa:!!qa,el:null};return r;}
+chatSend=function(g,t){const ag=agentOf(g);
+if(ag==='tin'&&!gconn){dline.textContent='我還看不到你的行事曆。先點我的小屋，連接 Google 行事曆。';return;}
+if(RUN[ag]){dline.textContent=BUSYMSG[ag];return;}
+dsrc.style.display='none';curSrcs=[];
+sendMsg(ag,t).then(function(){dline.textContent=ag==='tin'?'收到，我先想一下，再去翡翠城查範圍。你可以關掉對話框看我跑。':ag==='lion'&&/出.*題|考/.test(t)?'好、好的，我先想想要考哪些範圍……':'讓我想想……';})
+.catch(function(e){if(e.code==='AGENT_BUSY')dline.textContent=BUSYMSG[ag];else quiet(e);});};
+document.getElementById('dnew').onclick=function(){if(!focus)return;const n=focus.userData.name;if(AGENTS[n]){NEWC[AGENTS[n]]=true;dline.textContent='好，開一個新話題。';dsrc.style.display='none';}};
+function focusIs(ag){return focus&&focus.userData.name===nameOf(ag)&&dlg.style.display==='block';}
+function onDelta(d){const ag=d.agent;let R=RUN[ag];if(!R||R.id!==d.run_id)R=RUN[ag]={id:d.run_id,buf:'',qa:false,el:null};
+R.buf+=d.text;
+if(R.qa){const lg=document.getElementById('qlog');if(lg){if(!R.el){const b=document.createElement('div');b.className='blk';b.innerHTML='<b>Scarecrow</b><div></div>';lg.appendChild(b);R.el=b;}R.el.children[1].textContent=R.buf;panel.scrollTop=1e6;}}
+if(focusIs(ag)){streaming=true;dline.textContent=R.buf;}}
+function onDone(d){let ag=null;for(const k in RUN)if(RUN[k]&&RUN[k].id===d.run_id)ag=k;if(!ag)return;const R=RUN[ag];streaming=false;
+srcIdxs(d.sources).then(function(ix){
+if(R.qa&&R.el&&ix.length)R.el.insertAdjacentHTML('beforeend','<div class="right">'+srcList(ix)+'</div>');
+if(focusIs(ag)){dline.textContent=R.buf;curSrcs=ix;dsrc.style.display=ix.length?'block':'none';}});}
+
+/* ---- 玉米田：Crow 的「問 Scarecrow」面板 ---- */
+openQA=function(){flyT.set(kx-2.4,1.6,kz-1);flyP.set(kx-7,5,kz+7);flying=true;hide();
+openPanel('問 Scarecrow','<div class="hint">Crow 幫你把問題帶給 Scarecrow。回答會逐字出現，並附出處。</div><div class="row"><input id="qq" placeholder="Herzberg 的雙因子理論是什麼"><button data-a="ask">發問</button></div><div class="right"><button class="mini" data-a="new">開新話題</button></div><div class="err" id="qerr"></div><div id="qlog"></div>',
+{new:function(){NEWC.scarecrow=true;document.getElementById('qlog').innerHTML='';},
+ask:function(){const inp=document.getElementById('qq'),q=inp.value.trim(),er=document.getElementById('qerr'),lg=document.getElementById('qlog');if(!q){er.textContent='先輸入問題';return;}
+if(RUN.scarecrow){er.textContent='Scarecrow 正在忙，等他做完';return;}er.textContent='';inp.value='';
+lg.insertAdjacentHTML('beforeend','<div class="blk"><b>你</b><div>'+esc(q)+'</div></div>');
+sendMsg('scarecrow',q,true).catch(function(e){if(e.code==='AGENT_BUSY')er.textContent='Scarecrow 正在忙，等他做完';else quiet(e);});}});};
+crow.userData.onClick=openQA;
+
+/* ---- 長老會議 ---- */
+let cTurn=null;   // 目前正在發言的那一段
+openCouncil=function(){hideSource();flyT.set(C.x+0.6,2.8,-6.5);flyP.set(C.x-2.8,4.2,0.6);flying=true;hide();
+openPanel('長老會議','<div class="hint">丟一個企劃或想法，五種觀點依序發言，接著互評，最後由主席整理。發言時 Wizard of Oz 會換成對應的形態。</div><div class="row"><input id="cq" placeholder="期末專題要不要加上股票功能"><button data-a="go">開會</button></div><div class="err" id="cerr"></div><div id="clog"></div>',
+{go:function(){const q=document.getElementById('cq').value.trim(),er=document.getElementById('cerr');if(!q){er.textContent='先輸入要討論的問題';return;}if(council){er.textContent='會議進行中，等主席講完';return;}er.textContent='';
+api('POST','/council',{question:q}).then(function(r){const lg=document.getElementById('clog');if(lg)lg.innerHTML='<div class="blk"><b>你</b><div>'+esc(q)+'</div></div>';council={q:q,id:r.session_id,turns:[]};cTurn=null;})
+.catch(function(e){if(e.code==='AGENT_BUSY')er.textContent='會議進行中，等主席講完';else quiet(e);});}});};
+ball.userData.onClick=openCouncil;wiz.userData.onClick=openCouncil;
+function onTurn(d){const a=ADV[d.advisor]||[d.advisor,0];
+if(!cTurn||cTurn.sid!==d.session_id||cTurn.adv!==d.advisor){cTurn={sid:d.session_id,adv:d.advisor,buf:'',el:null};setForm(a[1]);
+const lg=document.getElementById('clog');if(council&&council.id===d.session_id&&lg){const b=document.createElement('div');b.className='blk';b.innerHTML='<b>'+esc(a[0])+'</b><div class="pre"></div>';lg.appendChild(b);cTurn.el=b.lastChild;}}
+cTurn.buf+=d.text;if(cTurn.el){cTurn.el.textContent=cTurn.buf;panel.scrollTop=1e6;}
+if(d.done){if(council&&council.id===d.session_id)council.turns.push({who:a[0],text:cTurn.buf});cTurn=null;}}
+function wizStatus(st){if(st==='thinking'||st==='tool'){wizState=st;return;}
+council=null;cTurn=null;if(st==='done'){wizState='done';setTimeout(function(){if(!council&&wizState==='done'){wizState='idle';setForm(0);}},4000);}else{wizState='idle';setForm(0);}}
+
+/* ---- 角色狀態：收到 agent.status 就把對應的動作排進佇列，依序播完 ---- */
+function act(a,steps){steps.forEach(function(s){a.q.push(s);});}
+function tinHome(a,then){const p=a.at==='city'?wW.concat([then]):[then];a.at='home';return p;}
+function onStatus(d){if(d.agent==='wizard'){wizStatus(d.state);return;}
+const a=AG[d.agent==='scarecrow'?'scare':d.agent];if(!a)return;const st=d.state,tool=d.tool;
+if(st!=='waiting')WAIT[a.key]=false;
+if(st==='done'||st==='idle'||st==='waiting')RUN[d.agent]=null;
+if(helpT>=0)return;
+if(st==='thinking'){const l=a.q[a.q.length-1];if(!l||l.k!=='think')a.q.push({k:'think',t:1.2});}
+else if(st==='waiting'){WAIT[a.key]=true;a.q.push({k:'wait',u:function(){return !WAIT[a.key];}});}
+else if(st==='done'){if(a.key==='tin'&&a.at==='city')a.q.push({k:'go',p:tinHome(a,a.spots[0]),s:'回小屋'});a.q.push({k:'done',t:a.key==='tin'?4:3});}
+else if(st==='tool'){
+if(a.key==='tin'){
+if(tool==='search_brain'){act(a,[{k:'go',p:wW.slice().reverse(),s:'去翡翠城查大腦'},{k:'act',t:2,s:'查大腦'}]);a.at='city';}
+else if(tool==='calendar_list')act(a,[{k:'go',p:tinHome(a,[cx+3.9,cz+0.3]),s:'回小屋'},{k:'act',t:2.6,s:'看月曆',f:[cx,cz+0.3],fx:function(a,s,dt,time){a.g.rotation.z=Math.sin(time*3)*0.04;}}]);
+else if(tool==='calendar_propose')act(a,[{k:'go',p:tinHome(a,[mx+1,mz+0.2]),s:'去信箱'},{k:'act',t:1.3,s:'投信',f:[mx,mz],fx:function(a,s){const u=1-Math.max(s.t,0)/1.3;letter.visible=true;letter.position.set(a.g.position.x+(mx-a.g.position.x)*u,1.3+Math.sin(u*Math.PI)*0.5,a.g.position.z+(mz-a.g.position.z)*u);},end:function(){letter.visible=false;}}]);
+else if(tool==='call_lion')a.q.push({k:'act',t:1.6,s:'請 Lion 出題'});
+else a.q.push({k:'act',t:1.2,s:tool||''});}
+else if(a.key==='scare'){
+if(tool==='build_brain')act(a,[{k:'go',p:[a.spots[0]],s:'回玉米田'},{k:'call',fn:function(){sortP.visible=true;}},
+{k:'act',t:2.8,s:'整理紙張',fx:function(a,s,dt,time){sortP.children.forEach(function(p,i){p.rotation.y=Math.sin(time*5+i)*0.5;p.position.y=1.05+Math.abs(Math.sin(time*6+i*2))*0.25;});}},
+{k:'call',fn:function(){sortP.visible=false;carryP.visible=true;}},{k:'go',p:wE.slice().reverse(),s:'送紙進城'},
+{k:'act',t:2,s:'建大腦',end:function(){carryP.visible=false;}},{k:'go',p:wE.concat([a.spots[0]]),s:'回玉米田'}]);
+else a.q.push({k:'act',t:1.2,s:'查大腦'});}
+else{
+if(tool==='make_quiz')act(a,[{k:'go',p:[[vx,vz-5.8]],s:'回讀書洞'},{k:'call',fn:function(a){a.g.visible=false;}},{k:'act',t:3.2,s:'出題中'},{k:'call',fn:function(a){a.g.visible=true;}}]);
+else a.q.push({k:'act',t:1.4,s:tool==='get_wrong_book'?'翻錯題本':'查大腦'});}}}
+function onError(d){const ag=d.agent;if(ag)RUN[ag]=null;for(const k in WAIT)WAIT[k]=false;
+if(ag==='wizard'){council=null;cTurn=null;wizState='idle';setForm(0);}
+sortP.visible=false;carryP.visible=false;letter.visible=false;lion.visible=true;streaming=false;AG.tin.at='home';
+if(d.scope==='quiz'){scopeReady=false;examReady=false;QZ=null;drawBoard(['Lion 的黑板','','點黑板或 Lion','開始出題']);}
+helpAnim(d.message||'');}
+
+/* ---- 上傳 ---- */
+openUpload=function(from,subj){openPanel('上傳資料 · '+from,'<div class="hint">選科目和檔案。科目不限，可以直接輸入新的。接受 PDF、DOCX、MD。</div><label class="fld">科目<select id="us">'+SUBJ.map(function(s,i){return '<option value="'+i+'"'+(i===subj?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></label><label class="fld">或輸入新科目（留空就用上面選的）<input id="un" placeholder="英文"></label><label class="fld">檔案<input type="file" id="uf" accept=".pdf,.docx,.md"></label><div class="err" id="uerr"></div><div class="right"><button data-a="up">上傳</button></div>',
+{up:function(){const f=document.getElementById('uf').files,er=document.getElementById('uerr');if(!f||!f.length){er.textContent='先選一個檔案';return;}const nm0=f[0].name;if(!/\.(pdf|docx|md)$/i.test(nm0)){er.textContent='只接受 PDF、DOCX、MD';return;}if(upFile){er.textContent='上一份還在處理，等它完成';return;}
+const nm=document.getElementById('un').value.trim(),si=+document.getElementById('us').value,fd=new FormData();
+if(nm)fd.append('subject_name',nm);else if(SUBJ_ID[si]!==undefined)fd.append('subject_id',SUBJ_ID[si]);else{er.textContent='先輸入科目';return;}
+fd.append('file',f[0]);er.textContent='';
+api('POST','/documents',fd).then(function(doc){return loadSubjects().then(function(){
+upFile={id:doc.id,s:sidx(doc.subject_id),n:doc.filename,t:clock(),st:'uploaded',c:[],err:''};FILES.push(upFile);paperU=0;closePanel();if(mode!=='island')goHome();tt=0;
+say('Tornado','Upload animation','「'+upFile.n+'」被龍捲風捲到 Dorothy 的家，再變成一張張紙沿黃磚路送進翡翠城。紙走到哪，代表處理到哪個階段。');flyP.set(52,20,13);flyT.set(18,1,-1.3);flying=true;});}).catch(quiet);}});};
+function onProgress(d){if(!upFile||upFile.id!==d.document_id)return;upFile.st=d.stage;
+if(d.stage==='failed'){upFile.err=d.error||'';upFile=null;paperU=-1;}
+else if(d.stage==='done'){upFile=null;loadGraph().catch(quiet);loadAllFiles().catch(quiet);}}
+
+/* ---- 圖書館：刪除也送到後端 ---- */
+openLib=function(s){if(SUBJ[s]===undefined){openUpload('讀書洞的圖書館',0);return;}
+loadFiles(s).then(function(){const fs=FILES.filter(function(f){return f.s===s;});
+openPanel('圖書館 · '+SUBJ[s],'<div class="hint">每本書是一份你上傳的資料。</div>'+(fs.length?fs.map(function(f){return '<div class="blk"><b>'+esc(f.n)+'</b><div>上傳時間：'+f.t+'</div><div>處理狀態：<span class="'+(f.st==='done'?'ok':'no')+'">'+STG[f.st]+'</span>'+(f.err?'（'+esc(f.err)+'）':'')+'</div><div>包含概念：'+(f.c.length?f.c.join('、'):'處理完成後顯示')+'</div><div class="right"><button class="mini" data-a="del" data-i="'+f.id+'" data-st="'+f.st+'">刪除</button></div></div>';}).join(''):'<div class="blk">這一科還沒有資料。</div>')+'<div class="right"><button data-a="up">上傳到這一科</button></div>',
+{up:function(){openUpload('讀書洞的圖書館',s);},del:function(el){const st=el.getAttribute('data-st');if(st!=='done'&&st!=='failed')return;   // 處理中的不能刪
+if(el.getAttribute('data-ok')){api('DELETE','/documents/'+el.getAttribute('data-i')).then(function(){loadGraph().catch(quiet);openLib(s);}).catch(quiet);}else{el.setAttribute('data-ok','1');el.textContent='確定刪除？再按一次';}}});}).catch(netErr);};
+
+/* ---- 出題：黑板、考卷、批改 ---- */
+const AB=['A','B','C','D'];
+scopeOf=function(){return QZ&&QZ.scope?QZ.scope.map(function(c){return c.concept_id;}):[];};
+function qbAdd(q,s){QB.push({id:q.id,s:s,q:q.stem,o:AB.map(function(k){return q.options[k];}),a:-1,ex:'',src:-1});return QB.length-1;}
+async function loadQuiz(id){const z=await api('GET','/quizzes/'+id),s=sidx(z.subject_id);examQ=(z.questions||[]).map(function(q){return qbAdd(q,s);});examQ.quiz=id;return z;}
+renderQuiz=function(){const z=QZ;let h='<div class="steps">'+['選科目','指令與題數','確認範圍','作答'].map(function(t,i){return '<span class="'+(i+1===z.step?'on':'')+'">'+(i+1)+' '+t+'</span>';}).join('')+'</div>';
+function nums(){return '<div class="chips">'+[1,3,5].map(function(n){return '<button class="chip'+(z.n===n?' on':'')+'" data-a="num" data-i="'+n+'">'+n+' 題</button>';}).join('')+'</div>';}
+if(z.step===1)h+='<div class="hint">從已上傳的科目中選一科。</div>'+SUBJ.map(function(s,i){const n=FILES.filter(function(f){return f.s===i;}).length;return '<button class="opt'+(z.s===i?' sel':'')+'" data-a="subj" data-i="'+i+'">'+esc(s)+'<span class="sub">'+n+' 份資料</span></button>';}).join('')+'<div class="err" id="zerr"></div><div class="right"><button data-a="next">下一步</button></div>';
+else if(z.step===2)h+='<div class="hint">告訴 Lion 要怎麼考（可以留空），並選題數。送出後 Lion 會先提出範圍。</div><input id="qcmd" value="'+esc(z.cmd)+'" placeholder="考第 7 章激勵理論，偏應用題">'+nums()+'<div class="err" id="zerr"></div><div class="right"><button data-a="back">上一步</button><button data-a="scope">送出</button></div>';
+else if(z.step===3)h+='<div class="hint">Lion 提出這次會考的概念，可以勾選或取消，題數也還能改。</div>'+(z.scope||[]).map(function(c){return '<label class="chk"><input type="checkbox" data-c="'+c.concept_id+'"'+(z.sc.indexOf(c.concept_id)>=0?' checked':'')+'>'+esc(c.name)+'</label>';}).join('')+nums()+'<div class="err" id="zerr"></div><div class="right"><button data-a="send">確認，開始出題</button></div>';
+function zerr(t){const e=document.getElementById('zerr');if(e)e.textContent=t;}
+function fail(e){if(e.code==='AGENT_BUSY'){renderQuiz();zerr('Lion 正在忙，等牠做完');}else quiet(e);}
+openPanel('請 Lion 出題',h,{subj:function(el){z.s=+el.getAttribute('data-i');renderQuiz();},num:function(el){keep();z.n=+el.getAttribute('data-i');renderQuiz();},back:function(){keep();z.step=1;renderQuiz();},
+next:function(){if(!FILES.some(function(f){return f.s===z.s&&f.st==='done';})){zerr('這一科還沒有可以出題的講義，請先上傳');return;}z.step=2;renderQuiz();},
+scope:function(){keep();if(RUN.lion){zerr('Lion 正在忙，等牠做完');return;}
+openPanel('請 Lion 出題','<div class="blk">Lion 正在想這次要考哪些範圍…</div>',{qz:1});scopeReady=false;examReady=false;drawBoard(['Lion 正在想範圍…']);
+api('POST','/quizzes',{subject_id:SUBJ_ID[z.s],instruction:z.cmd,num_questions:z.n}).then(function(r){z.id=r.id;}).catch(fail);},
+send:function(){keep();if(!z.sc.length){zerr('至少勾選一個概念');return;}
+api('PUT','/quizzes/'+z.id+'/scope',{concept_ids:z.sc,num_questions:z.n}).then(function(){scopeReady=false;examReady=false;
+openPanel('請 Lion 出題','<div class="hint">Lion 正在想題目，接著會走到黑板前寫字。</div><div id="qw" class="blk">出題中…</div>',{qwait:function(){const e=document.getElementById('qw');if(e)e.innerHTML='考卷出好了，共 '+examQ.length+' 題。<div class="right"><button data-a="open">打開考卷</button></div>';},open:function(){openExam(examQ);}});}).catch(fail);}});
+function keep(){const c=document.getElementById('qcmd');if(c)z.cmd=c.value.trim();if(z.step===3){z.sc=[];pbody.querySelectorAll('input[type=checkbox]').forEach(function(b){if(b.checked)z.sc.push(+b.getAttribute('data-c'));});}}};
+function onQuiz(d){const id=d.quiz_id;
+if(d.status==='scoping'&&d.proposed_scope){api('GET','/quizzes/'+id).then(function(z){if(!QZ||QZ.id!==id)QZ={id:id,s:sidx(z.subject_id),cmd:'',n:z.num_questions};
+QZ.step=3;QZ.scope=d.proposed_scope;QZ.sc=d.proposed_scope.map(function(c){return c.concept_id;});scopeReady=true;examReady=false;drawBoard(['範圍想好了','','點黑板確認範圍與題數']);
+if(PH.qz||(mode==='cave'&&panel.style.display!=='block'))renderQuiz();}).catch(quiet);}
+else if(d.status==='generating'){scopeReady=false;drawBoard(['出題中…']);}
+else if(d.status==='ready'){loadQuiz(id).then(function(){examReady=true;scopeReady=false;drawBoard(['考卷出好了','','共 '+examQ.length+' 題','點黑板開始作答']);if(PH.qwait)PH.qwait();}).catch(quiet);}
+else if(d.status==='failed'){scopeReady=false;examReady=false;QZ=null;drawBoard(['Lion 的黑板','','點黑板或 Lion','開始出題']);}}
+openExam=function(qs){if(!qs.length){openQuiz();return;}
+openPanel('考卷 · 共 '+qs.length+' 題','<div class="hint">整份交卷後才批改。沒作答的題目算錯。</div>'+qs.map(function(qi,k){const q=QB[qi];return '<div class="blk"><b>'+(k+1)+'. '+esc(q.q)+'</b>'+q.o.map(function(o,j){return '<label class="chk"><input type="radio" name="q'+k+'" value="'+j+'">('+AB[j]+') '+esc(o)+'</label>';}).join('')+'</div>';}).join('')+'<div class="right"><button data-a="hand">交卷</button></div>',
+{hand:function(){const ans=[],body={};for(let k=0;k<qs.length;k++){const r=pbody.querySelector('input[name=q'+k+']:checked');ans.push(r?+r.value:-1);if(r)body[QB[qs[k]].id]=AB[+r.value];}
+api('POST','/quizzes/'+qs.quiz+'/submit',{answers:body}).then(async function(res){const by={};res.results.forEach(function(r){by[r.question_id]=r;});let sc=0;const parts=[];
+for(let k=0;k<qs.length;k++){const q=QB[qs[k]],r=by[q.id]||{},ok=!!r.is_correct;if(ok)sc++;q.a=AB.indexOf(r.answer);q.ex=r.explanation||'';q.src=r.source?await srcIdx(r.source).catch(function(){return -1;}):-1;
+parts.push('<div class="blk"><b class="'+(ok?'ok':'no')+'">'+(ok?'答對':'答錯')+' · '+(k+1)+'. '+esc(q.q)+'</b><div>你的答案：'+(ans[k]<0?'沒作答':'('+AB[ans[k]]+') '+esc(q.o[ans[k]]))+'</div>'+(ok?'':'<div>正確答案：('+AB[q.a]+') '+esc(q.o[q.a])+'</div>')+'<div class="sub2">解析：'+esc(q.ex)+'</div>'+(q.src>=0?'<div class="right">'+srcList([q.src])+'</div>':'')+'</div>');}
+const pct=res.score;examReady=false;drawBoard(['批改完成','','分數 '+pct+' 分','答錯的題目已進錯題本']);if(CUR['Lion']&&CUR['Lion'].msgs)CUR['Lion'].msgs.push({me:0,text:'批改完成，'+pct+' 分。',src:null});
+openPanel('批改結果','<div class="score">'+pct+' 分<span class="sub">'+sc+' / '+qs.length+'</span></div>'+parts.join('')+'<div class="right"><button data-a="wrong">看錯題本</button><button data-a="again">再出一份</button></div>',{wrong:function(){openWrong(-1);},again:openQuiz});}).catch(quiet);}});};
+
+async function loadBoard(){const rows=await api('GET','/quizzes'),r=rows[0];if(!r)return;
+if(r.status==='ready'){await loadQuiz(r.id);examReady=true;drawBoard(['考卷出好了','','共 '+examQ.length+' 題','點黑板開始作答']);}
+else if(r.status==='scoping'){const z=await api('GET','/quizzes/'+r.id);if(z.proposed_scope)onQuiz({quiz_id:r.id,status:'scoping',proposed_scope:z.proposed_scope});}}
+
+/* ---- 錯題本 ---- */
+openWrong=function(f){api('GET','/wrong-book').then(async function(rows){const ws=rows.filter(function(w){return f<0||sidx(w.subject_id)===f;}),todo=ws.filter(function(w){return w.status==='wrong';});
+for(const w of ws)w.src=w.source?await srcIdx(w.source).catch(function(){return -1;}):-1;
+openPanel('錯題本','<div class="chips"><button class="chip'+(f<0?' on':'')+'" data-a="f" data-i="-1">全部</button>'+SUBJ.map(function(s,i){return '<button class="chip'+(f===i?' on':'')+'" data-a="f" data-i="'+i+'">'+esc(s)+'</button>';}).join('')+'</div>'+(ws.length?ws.map(function(w){const y=AB.indexOf(w.last_chosen),a=AB.indexOf(w.answer);return '<div class="blk"><b>'+esc(w.stem)+'</b><div class="'+(w.status==='wrong'?'no':'ok')+'">'+(w.status==='wrong'?'還沒訂正':'已訂正')+'</div><div>你的答案：'+(y<0?'沒作答':'('+AB[y]+') '+esc(w.options[AB[y]]))+'</div><div>正確答案：('+AB[a]+') '+esc(w.options[w.answer])+'</div><div class="sub2">解析：'+esc(w.explanation||'')+'</div>'+(w.src>=0?'<div class="right">'+srcList([w.src])+'</div>':'')+'</div>';}).join(''):'<div class="blk">這裡沒有錯題。</div>')+(f<0?'<div class="hint">選一個科目，就能重做那一科還沒訂正的錯題。</div>':(todo.length?'<div class="right"><button data-a="redo">重做這一科還沒訂正的 '+todo.length+' 題</button></div>':'')),
+{f:function(el){openWrong(+el.getAttribute('data-i'));},redo:function(){api('POST','/wrong-book/retry',{subject_id:SUBJ_ID[f]}).then(function(r){return loadQuiz(r.id);}).then(function(){examReady=true;openExam(examQ);}).catch(quiet);}});}).catch(netErr);};
+
+/* ---- 信箱：允許、拒絕、手動修改 ---- */
+apRow=function(a){const ev=a.final||a.proposed;return{id:a.id,action:a.action,st:a.status,p:apFields(ev),reason:a.reason||'',off:String(ev.start||'').slice(19)||tzOff()};};
+openMail=function(){loadAppr().then(function(){const ps=APPR.filter(function(a){return a.st==='pending';}),hs=APPR.filter(function(a){return a.st!=='pending';});
+function fld(a,k,type,lab){return '<label class="fld">'+lab+'<input type="'+type+'" id="m'+a.id+k+'" value="'+esc(a.p[k])+'"'+(a.action==='delete'?' disabled':'')+'></label>';}
+function find(el){return APPR.filter(function(x){return x.id===+el.getAttribute('data-i');})[0];}
+function after(){loadCalendar().catch(quiet);openMail();}
+openPanel('Mailbox','<div class="hint">Tin Woodman 要寫進行事曆的事都會先變成信。允許之前可以直接修改內容。</div>'+(ps.length?ps.map(function(a){return '<div class="blk"><b>'+ACT[a.action]+'行程</b><div class="sub2">理由：'+esc(a.reason)+'</div>'+fld(a,'title','text','標題')+fld(a,'date','date','日期')+'<div class="row">'+fld(a,'s','time','開始')+fld(a,'e','time','結束')+'</div>'+fld(a,'desc','text','說明')+'<div class="err" id="m'+a.id+'err"></div><div class="right"><button data-a="no" data-i="'+a.id+'">拒絕</button><button data-a="ok" data-i="'+a.id+'">允許</button></div></div>';}).join(''):'<div class="blk">信箱是空的。</div>')+(hs.length?'<div style="margin-top:10px">已處理</div>'+hs.map(function(a){const p=a.p;return '<div class="blk"><b>'+ACT[a.action]+'：'+esc(p.title)+'</b><div>'+p.date+' '+p.s+'–'+p.e+'</div><div class="'+(a.st==='approved'?'ok':'no')+'">'+(a.st==='approved'?'已允許':a.st==='failed'?'FAILED':'已拒絕')+'</div></div>';}).join(''):''),
+{ok:function(el){const a=find(el),v=function(k){return document.getElementById('m'+a.id+k).value.trim();},er=document.getElementById('m'+a.id+'err');let job=Promise.resolve();
+if(a.action!=='delete'){if(!v('title')){er.textContent='標題不能空白';return;}if(!v('date')||!v('s')||!v('e')){er.textContent='日期和時間都要填';return;}if(v('e')<=v('s')){er.textContent='結束時間要晚於開始時間';return;}
+const ch={};if(v('title')!==a.p.title)ch.title=v('title');if(v('desc')!==a.p.desc)ch.description=v('desc')||null;
+if(v('date')!==a.p.date||v('s')!==a.p.s||v('e')!==a.p.e){ch.start=v('date')+'T'+v('s')+':00'+a.off;ch.end=v('date')+'T'+v('e')+':00'+a.off;}
+if(Object.keys(ch).length)job=api('PATCH','/approvals/'+a.id,ch);}
+job.then(function(){return api('POST','/approvals/'+a.id+'/approve');}).then(after).catch(function(e){if(er)er.textContent=e.message||'';quiet(e);});},
+no:function(el){api('POST','/approvals/'+find(el).id+'/reject').then(after).catch(quiet);}});}).catch(netErr);};
+mail.userData.onClick=openMail;
+
+/* ---- 連接 Google 行事曆 ---- */
+const _dAct=dAct;
+dAct=function(a,el){if(a==='g'){location.href=API+'/auth/google/login';return;}_dAct(a,el);};
+
+/* ---- 所有即時事件 ---- */
+const _onEvent=onEvent;
+onEvent=function(type,d){_onEvent(type,d);
+if(type==='agent.status')onStatus(d);
+else if(type==='message.delta')onDelta(d);
+else if(type==='message.done')onDone(d);
+else if(type==='council.turn')onTurn(d);
+else if(type==='document.progress')onProgress(d);
+else if(type==='quiz.update')onQuiz(d);
+else if(type==='approval.created'||type==='approval.updated')loadAppr().catch(quiet);
+else if(type==='error')onError(d);};
+
+boot().catch(netErr);
+Object.assign(window.__oz,{openLib:openLib,openHist:openHist,openMail:openMail,showSource:showSource,openConcept:openConcept,reload:boot,openQuiz:openQuiz,openCouncil:openCouncil,openQA:openQA,openWrong:openWrong,openUpload:openUpload,chat:chatSend,event:onEvent});
+/* ================= 後端串接結束 ================= */
+
+
 setForm(0);
 
 function stepTo(g,tx,tz,sp,dt,time,bob){const dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz);if(d<0.06){g.position.y=0;return true;}
