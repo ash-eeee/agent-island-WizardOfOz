@@ -78,11 +78,11 @@ cleanup() {
 }
 trap cleanup INT TERM
 
-say "啟動後端（http://127.0.0.1:$BACKEND_PORT）…"
+say "啟動後端（http://127.0.0.1:${BACKEND_PORT}）…"
 (cd backend && exec "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$BACKEND_PORT") &
 PIDS+=($!)
 
-say "啟動前端（http://127.0.0.1:$FRONTEND_PORT）…"
+say "啟動前端（http://127.0.0.1:${FRONTEND_PORT}）…"
 "$PY" -m http.server "$FRONTEND_PORT" --bind 127.0.0.1 --directory frontend >/dev/null 2>&1 &
 PIDS+=($!)
 
