@@ -28,6 +28,7 @@
 | 502 | `UPSTREAM_ERROR` | Groq、Gemini、Google 呼叫失敗 |
 
 發生錯誤時，後端**同時**透過 WebSocket 送出 `error` 事件，前端播放島民聚集到 Dorothy 家門口喊 help! 的動畫。
+例外：`AGENT_BUSY` 不送 `error` 事件，前端只在對話框提示角色正在忙。
 
 **非同步工作**：會呼叫 AI 的 API 一律立刻回傳 `202`＋工作 id，結果透過 WebSocket 送回。
 
@@ -100,7 +101,8 @@
   "id": 3, "name": "雙因子理論", "description": "...", "subject_id": 1,
   "parent": { "id": 1, "name": "激勵理論" },
   "neighbors": [{ "id": 5, "name": "保健因子", "type": "包含" }],
-  "mentions": [{ "chunk_id": 42, "document": "OB_Ch09.pdf", "page": 12, "excerpt": "..." }]
+  "mentions": [{ "chunk_id": 42, "document": "OB_Ch09.pdf", "page": 12,
+                 "heading": "第9章 > 9.2 激勵理論", "excerpt": "..." }]
 }
 ```
 
