@@ -73,18 +73,26 @@ def test_unknown_route_uses_error_format(client):
 
 def test_api_error_returns_format_and_emits_ws_event(client):
     @app.get("/api/_test_busy")
-    async def _boom():
+    async def _busy():
         raise errors.agent_busy("lion")
 
+    @app.get("/api/_test_conflict")
+    async def _conflict():
+        raise errors.conflict("這份檔案已經上傳過了", scope="document", agent="scarecrow")
+
     with client.websocket_connect("/ws") as ws:
+        # 角色正在忙：回 409，但不送 error 事件（不播 help! 動畫）
         r = client.get("/api/_test_busy")
         assert r.status_code == 409
         assert r.json() == {"error": {"code": "AGENT_BUSY", "message": "該角色正在工作"}}
+        # 其他錯誤：統一格式＋error 事件。收到的第一則就是它，表示上面那次沒有送事件
+        r = client.get("/api/_test_conflict")
+        assert r.status_code == 409
         event = ws.receive_json()
         assert event["type"] == "error"
         assert event["data"] == {
-            "scope": "agent", "code": "AGENT_BUSY",
-            "message": "該角色正在工作", "agent": "lion",
+            "scope": "document", "code": "CONFLICT",
+            "message": "這份檔案已經上傳過了", "agent": "scarecrow",
         }
 
 

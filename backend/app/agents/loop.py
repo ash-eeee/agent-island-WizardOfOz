@@ -118,12 +118,13 @@ async def _history(conversation_id: int) -> list[dict]:
 def date_table(today: datetime) -> str:
     """本週、下週、下下週每一天的日期與星期。模型自己換算「下週二」常算錯，直接給它查。"""
     monday = today.date() - timedelta(days=today.weekday())
+    names = {-1: "昨天", 0: "今天", 1: "明天", 2: "後天"}
     lines = []
     for week, label in enumerate(("本週", "下週", "下下週")):
-        days = [monday + timedelta(days=week * 7 + i) for i in range(7)]
-        lines.append(f"- {label}：" + "、".join(
-            f"{d.month}/{d.day}（{WEEKDAYS[d.weekday()]}）" + ("＝今天" if d == today.date() else "")
-            for d in days))
+        for i in range(7):
+            d = monday + timedelta(days=week * 7 + i)
+            also = names.get((d - today.date()).days)
+            lines.append(f"- {label}{WEEKDAYS[i]}＝{d.isoformat()}" + (f"（{also}）" if also else ""))
     return "\n".join(lines)
 
 

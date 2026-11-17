@@ -66,9 +66,10 @@ def test_concept_detail(seeded):
         {"id": 4, "name": "激勵因子", "type": "屬於"},
     ]
     assert c["mentions"] == [
-        {"chunk_id": 1, "document": "OB_Ch09.pdf", "page": 12,
+        {"chunk_id": 1, "document": "OB_Ch09.pdf", "page": 12, "heading": "第9章 > 9.2 激勵理論",
          "excerpt": "雙因子理論把因素分成保健因子與激勵因子。"},
-        {"chunk_id": 2, "document": "OB_Ch09.pdf", "page": 15, "excerpt": "複習：雙因子理論。"},
+        {"chunk_id": 2, "document": "OB_Ch09.pdf", "page": 15, "heading": "第9章 > 9.3 複習",
+         "excerpt": "複習：雙因子理論。"},
     ]
 
 

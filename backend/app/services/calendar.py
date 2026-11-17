@@ -232,6 +232,15 @@ def clean_event(raw: dict, *, partial: bool = False) -> dict:
     return event
 
 
+def check_same_day(event: dict) -> None:
+    """信箱的表單是「日期＋開始時間＋結束時間」，所以提議只能是同一天內、有時間的行程。"""
+    start, end = event.get("start") or "", event.get("end") or ""
+    if len(start) <= 10 or len(end) <= 10:
+        raise errors.bad_request("行程要有開始和結束的時間，不能是整天的行程", scope="calendar")
+    if start[:10] != end[:10]:
+        raise errors.bad_request("行程的開始和結束要在同一天", scope="calendar")
+
+
 def check_times(event: dict) -> None:
     if event.get("start") and event.get("end"):
         start, end = _parse_time(event["start"]), _parse_time(event["end"])
@@ -324,6 +333,8 @@ async def propose(
         changes = clean_event(event or {}, partial=True) if action == "update" else {}
         proposed = {k: current.get(k) for k in EVENT_FIELDS} | changes
     check_times(proposed)
+    if action != "delete":
+        check_same_day(proposed)
     if reason:
         proposed["reason"] = str(reason).strip()
     row = await db.fetch_one(
@@ -349,6 +360,7 @@ async def edit(approval_id: int, changes: dict) -> dict:
     base = row["final"] or {k: v for k, v in row["proposed"].items() if k in EVENT_FIELDS}
     final = base | cleaned
     check_times(final)
+    check_same_day(final)
     await db.execute(
         "UPDATE approvals SET final = %s::jsonb WHERE id = %s",
         (json.dumps(final, ensure_ascii=False), approval_id),

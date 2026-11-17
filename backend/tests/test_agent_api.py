@@ -58,11 +58,11 @@ def test_date_table_lists_three_weeks_from_monday():
     from datetime import datetime
     from app.agents.loop import date_table
 
-    table = date_table(datetime(2026, 11, 16)).splitlines()     # 星期一
-    assert table[0].startswith("- 本週：11/16（一）＝今天、11/17（二）")
-    assert "11/24（二）" in table[1] and table[1].startswith("- 下週：11/23（一）")
-    assert table[2].endswith("12/6（日）")
-    assert date_table(datetime(2026, 11, 22)).splitlines()[0].endswith("11/22（日）＝今天")
+    table = date_table(datetime(2026, 11, 17)).splitlines()     # 星期二
+    assert len(table) == 21
+    assert table[0] == "- 本週一＝2026-11-16（昨天）" and table[1] == "- 本週二＝2026-11-17（今天）"
+    assert table[2] == "- 本週三＝2026-11-18（明天）" and table[3] == "- 本週四＝2026-11-19（後天）"
+    assert "- 下週三＝2026-11-25" in table and table[-1] == "- 下下週日＝2026-12-06"
 
 
 # ---------------------------------------------------------------- 問答

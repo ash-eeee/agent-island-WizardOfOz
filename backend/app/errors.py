@@ -101,7 +101,9 @@ _STATUS_CODES = {400: "BAD_REQUEST", 404: "NOT_FOUND", 409: "CONFLICT",
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api_error(request: Request, exc: ApiError) -> JSONResponse:
-        await emit_error(exc.scope, exc.code, exc.message, exc.agent)
+        # 角色正在忙不算出錯：前端只在對話框提示，不播 help! 動畫
+        if exc.code != "AGENT_BUSY":
+            await emit_error(exc.scope, exc.code, exc.message, exc.agent)
         return JSONResponse(error_body(exc.code, exc.message), status_code=exc.status)
 
     @app.exception_handler(RequestValidationError)

@@ -84,7 +84,7 @@ async def concept(concept_id: int) -> dict:
             unique.append(n)
 
     mentions = await db.fetch_all(
-        """SELECT ch.id AS chunk_id, d.filename AS document, ch.page, ch.text
+        """SELECT ch.id AS chunk_id, d.filename AS document, ch.page, ch.heading, ch.text
            FROM concept_mentions m
            JOIN chunks ch ON ch.id = m.chunk_id
            JOIN documents d ON d.id = ch.document_id

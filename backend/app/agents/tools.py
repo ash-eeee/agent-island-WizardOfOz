@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass, field
+from datetime import date
 
 from app import errors
 from app.services import retrieval
@@ -21,7 +22,8 @@ SCHEMAS: dict[str, dict] = {
                 "type": "object",
                 "properties": {
                     "query": {"type": "string", "description": "要找的內容，用關鍵詞或一句話"},
-                    "subject_id": {"type": "integer", "description": "只找這個科目；不確定就不要填"},
+                    "subject_id": {"type": ["integer", "null"],
+                                   "description": "只找這個科目；不確定就不要填"},
                 },
                 "required": ["query"],
             },
@@ -65,20 +67,21 @@ SCHEMAS["get_wrong_book"] = {
         "description": "查看使用者的錯題本：曾經答錯的題目、她選的答案、正確答案、是否已訂正。",
         "parameters": {
             "type": "object",
-            "properties": {"subject_id": {"type": "integer", "description": "只看這個科目；不填＝全部"}},
+            "properties": {"subject_id": {"type": ["integer", "null"],
+                                          "description": "只看這個科目；不填＝全部"}},
         },
     },
 }
 
 
 _EVENT_SCHEMA = {
-    "type": "object",
+    "type": ["object", "null"],
     "description": "行程內容。時間用含時區的 ISO 8601，例如 2026-11-17T19:00:00+08:00",
     "properties": {
         "title": {"type": "string"},
         "start": {"type": "string"},
         "end": {"type": "string"},
-        "description": {"type": "string"},
+        "description": {"type": ["string", "null"]},
     },
 }
 SCHEMAS["calendar_list"] = {
@@ -104,7 +107,10 @@ SCHEMAS["calendar_propose"] = {
             "properties": {
                 "action": {"type": "string", "enum": ["create", "update", "delete"]},
                 "event": _EVENT_SCHEMA,
-                "google_event_id": {"type": "string",
+                "weekday": {"type": ["string", "null"],
+                            "enum": ["一", "二", "三", "四", "五", "六", "日", None],
+                            "description": "event.start 那天是星期幾（新增、改時間時必填，用來核對日期）"},
+                "google_event_id": {"type": ["string", "null"],
                                     "description": "update、delete 必填：calendar_list 回傳的行程 id"},
                 "reason": {"type": "string", "description": "一句話說明為什麼這樣安排，會寫在信上"},
             },
@@ -251,6 +257,16 @@ async def _calendar_propose(args: dict, run_id: int) -> ToolOutput:
     if not await calendar.is_connected():
         return _err("尚未連接 Google 行事曆")
     event = args.get("event")
+    # 模型換算「下週四」這類日期常算錯：要它同時填星期幾，對不上就退回重填
+    start = event.get("start") if isinstance(event, dict) else None
+    if args.get("action") != "delete" and isinstance(start, str) and len(start) >= 10:
+        try:
+            actual = "一二三四五六日"[date.fromisoformat(start[:10]).weekday()]
+        except ValueError:
+            return _err("event.start 的日期格式錯誤")
+        if args.get("weekday") != actual:
+            return _err(f"日期和星期對不上：{start[:10]} 是星期{actual}。請查日期對照表，"
+                        f"把 event 的日期和 weekday 改成一致後再提議一次")
     try:
         approval = await calendar.propose(
             str(args.get("action") or ""), event if isinstance(event, dict) else None,

@@ -499,6 +499,12 @@ async def submit(quiz_id: int, answers: dict[str, str]) -> dict:
     await db.execute(
         "UPDATE quizzes SET score = %s, submitted_at = now() WHERE id = %s", (score, quiz_id))
     await _update(quiz_id, "graded")
+    # 批改不呼叫 AI，但 Lion 還是記一筆日誌、頭上冒「!」（他正在忙別的事就不打斷）
+    run_id = await runs.start_run(AGENT)
+    await runs.add_step(run_id, AGENT, "final", f"批改完成：{score} 分（{correct} / {total}）")
+    await runs.finish_run(run_id, "done")
+    if not runs.lock_for(AGENT).locked():
+        await runs.set_status(AGENT, "done", run_id=run_id)
     return {"id": quiz_id, "status": "graded", "score": score, "results": await _results(quiz_id)}
 
 

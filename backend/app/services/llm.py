@@ -75,7 +75,11 @@ def _to_api_error(exc: Exception) -> errors.ApiError:
     if code in (401, 403):
         return errors.upstream_error("Groq 金鑰無效或沒有權限，請檢查 GROQ_API_KEY", scope="llm")
     if code is None:
-        return errors.upstream_error("連不上 Groq，請檢查網路", scope="llm")
+        # 沒有 HTTP 狀態碼：真的連不上，或是串流途中 Groq 回報的錯誤（要把原因留下來）
+        kinds = " ".join(type(e).__name__ for e in _root_causes(exc))
+        if "Connection" in kinds or "Timeout" in kinds:
+            return errors.upstream_error("連不上 Groq，請檢查網路", scope="llm")
+        return errors.upstream_error(f"Groq 呼叫失敗：{exc}", scope="llm")
     return errors.upstream_error(f"Groq 呼叫失敗（{code}）：{exc}", scope="llm")
 
 

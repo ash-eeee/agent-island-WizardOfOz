@@ -90,7 +90,8 @@ def wait_status(run_id, statuses, timeout=5.0):
 
 
 def propose_call(**over):
-    args = {"action": "create", "event": EVENT, "reason": "下週二晚上沒有行程"} | over
+    args = {"action": "create", "event": EVENT, "weekday": "二",
+            "reason": "下週二晚上沒有行程"} | over
     return {"tools": [("calendar_propose", args)]}
 
 
@@ -287,18 +288,27 @@ def test_validation(google, client, fake_ai):
     fake_ai.script = [
         {"tools": [
             ("calendar_propose", {"action": "create", "event": {"title": "少了時間"}, "reason": "x"}),
-            ("calendar_propose", {"action": "create", "reason": "x", "event": EVENT | {
+            ("calendar_propose", {"action": "create", "reason": "x", "weekday": "二", "event": EVENT | {
                 "end": "2026-11-17T18:00:00+08:00"}}),
             ("calendar_propose", {"action": "update", "event": {"title": "沒給 id"}, "reason": "x"}),
             ("calendar_propose", {"action": "explode", "reason": "x"}),
             ("calendar_list", {"month": "下個月"}),
+            ("calendar_propose", {"action": "create", "reason": "x", "weekday": "五", "event": {
+                "title": "整天", "start": "2026-11-20", "end": "2026-11-21"}}),
+            ("calendar_propose", {"action": "create", "reason": "x", "weekday": "二", "event": EVENT | {
+                "end": "2026-11-18T01:00:00+08:00"}}),
+            # 日期和星期對不上（11/17 是星期二）、或沒填星期 → 退回
+            ("calendar_propose", {"action": "create", "reason": "x", "weekday": "四", "event": EVENT}),
+            ("calendar_propose", {"action": "create", "reason": "x", "event": EVENT}),
         ]},
         {"text": ["抱歉，我弄錯了。"]},
     ]
     run_id = client.post(ASK, json={"text": "亂排"}).json()["run_id"]
     wait_status(run_id, ("done",))
     tool_msgs = [m["content"] for m in fake_ai.stream_calls[-1]["messages"] if m["role"] == "tool"]
-    assert len(tool_msgs) == 5 and all("error" in m for m in tool_msgs)
+    assert len(tool_msgs) == 9 and all("error" in m for m in tool_msgs)
+    assert "2026-11-17 是星期二" in tool_msgs[7] and "2026-11-17 是星期二" in tool_msgs[8]
+    assert "不能是整天的行程" in tool_msgs[5] and "同一天" in tool_msgs[6]
     assert "結束時間要在開始時間之後" in tool_msgs[1]
     assert query("SELECT 1 FROM approvals") == []          # 一封信都沒建立，也沒有暫停
 

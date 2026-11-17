@@ -166,6 +166,9 @@ def test_full_quiz_flow(client, fake_ai):
     ]
     again = client.get("/api/quizzes/1").json()
     assert again["score"] == 50 and again["results"] == graded["results"]
+    # 批改不呼叫 AI，但 Lion 會記一筆日誌
+    logs = client.get("/api/logs", params={"agent": "lion"}).json()
+    assert logs[-1]["text"] == "批改完成：50 分（1 / 2）" and logs[-1]["kind"] == "final"
     assert client.post("/api/quizzes/1/submit", json={"answers": {}}).status_code == 409
 
     listed = client.get("/api/quizzes", params={"subject_id": 1}).json()
